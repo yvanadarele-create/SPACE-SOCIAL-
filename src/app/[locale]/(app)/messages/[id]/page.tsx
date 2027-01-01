@@ -39,7 +39,7 @@ export default async function Conversation({ params, searchParams }: { params: P
           );
         })}</ol>
       ) : <p className="py-10 text-center text-muted">{t("msg.start")}</p>}
-      {!before && <ThreadLive id={id} last={last.toISOString()} count={c.messages.length} />}
+      {!before && <ThreadLive id={id} last={last.toISOString()} count={c.messages.length} incoming={!!c.messages.length && c.messages.at(-1)!.senderId !== actor.id} />}
       {c.blocked ? <p className="rounded-lg bg-fuchsia-soft px-4 py-3">{t("msg.blocked")}</p> : (
         <ActionForm action={sendMessage} hidden={{ conversationId: id }} resetOnSuccess className="sticky bottom-0 space-y-3 border-t border-line bg-paper py-4">
           <Textarea name="body" label={t("msg.write")} rows={2} maxLength={4000} /><div className="flex flex-wrap items-center justify-between gap-3"><p className="max-w-[46ch] text-sm text-muted">{t("msg.safety")}</p><Submit>{t("common.send")}</Submit></div>

@@ -1,0 +1,47 @@
+# Render Blueprint: website, database and scheduled jobs. See docs/deployment.md before using it.
+# Values marked "sync: false" are asked for once, when the Blueprint is created.
+services:
+  - type: web
+    name: space-social
+    runtime: docker
+    region: frankfurt
+    plan: 1c-2g
+    autoDeployTrigger: checksPass
+    healthCheckPath: /api/health
+    preDeployCommand: sh -c "npm run db:migrate && npm run db:seed"
+    disk: { name: uploads, mountPath: /data, sizeGB: 10 }
+    envVars:
+      - { key: APP_ENV, value: staging }
+      - { key: APP_URL, sync: false }
+      - key: DATABASE_URL
+        fromDatabase: { name: space-social-db, property: connectionString }
+      - { key: AUTH_SECRET, generateValue: true }
+      - { key: CRON_SECRET, generateValue: true }
+      - { key: ENCRYPTION_KEY, sync: false }
+      - { key: STORAGE_PROVIDER, value: local }
+      - { key: STORAGE_LOCAL_DIR, value: /data }
+      - { key: PAYMENT_PROVIDERS, value: test }
+      - { key: EMAIL_PROVIDER, value: log }
+      - { key: EMAIL_FROM, sync: false }
+      - { key: OPERATOR_NAME, sync: false }
+      - { key: OPERATOR_ADDRESS, sync: false }
+      - { key: CONTACT_EMAIL, sync: false }
+
+  - type: cron
+    name: space-social-jobs
+    runtime: docker
+    region: frankfurt
+    plan: 0.5c-512mb
+    schedule: "*/15 * * * *"
+    dockerCommand: node scripts/cron.mjs
+    envVars:
+      - { key: APP_URL, sync: false }
+      - key: CRON_SECRET
+        fromService: { name: space-social, type: web, envVarKey: CRON_SECRET }
+
+databases:
+  - name: space-social-db
+    region: frankfurt
+    plan: 0.5c-1g
+    postgresMajorVersion: "16"
+    ipAllowList: []

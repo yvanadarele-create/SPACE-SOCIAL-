@@ -15,7 +15,10 @@
     "admin:grant": "tsx scripts/admin-grant.ts",
     "test": "vitest run",
     "test:e2e": "playwright test",
-    "check": "npm run typecheck && npm run lint && npm test"
+    "check": "npm run typecheck && npm run lint && npm test",
+    "backup": "bash scripts/backup.sh",
+    "restore": "bash scripts/restore.sh",
+    "cron": "node scripts/cron.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.25.0",

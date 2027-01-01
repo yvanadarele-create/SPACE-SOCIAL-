@@ -18,7 +18,7 @@ export default async function Verification() {
           <p className="text-muted"><Link href={`/admin/users/${v.mentorId}`} className="link">{name}</Link>, {t("submittedOn", { date: formatDate(v.createdAt, locale, tz) })}</p>
           {recordTitle && <p className="mt-2">{t("relates", { title: [recordTitle, recordOrg].filter(Boolean).join(", ") })}</p>}
           <div className="mt-4 flex flex-wrap gap-2">{v.fileId && <a href={`/api/files/${v.fileId}`} target="_blank" rel="noopener noreferrer" className="btn btn-plain">{t("openFile")}</a>}{v.evidenceUrl && <a href={v.evidenceUrl} target="_blank" rel="noopener noreferrer nofollow" className="btn btn-plain">{t("openLink")}</a>}</div>
-          <ActionForm action={adminVerification} hidden={{ id: v.id }} className="mt-5 space-y-4 border-t border-line pt-5"><Textarea name="note" label={t("noteMentor")} rows={2} maxLength={1000} optional /><div className="flex flex-wrap gap-2"><Submit name="decision" value="approve">{t("approve")}</Submit><Submit name="decision" value="reject" className="btn btn-plain">{t("reject")}</Submit></div></ActionForm>
+          <ActionForm action={adminVerification} hidden={{ id: v.id }} className="mt-5 space-y-4 border-t border-line pt-5"><Textarea name="note" label={t("noteMentor")} rows={2} maxLength={1000} /><div className="flex flex-wrap gap-2"><Submit name="decision" value="approve">{t("approve")}</Submit><Submit name="decision" value="reject" className="btn btn-plain">{t("reject")}</Submit></div></ActionForm>
         </Section>
       )) : <Empty title={t("noEvidence")} />}
     </>

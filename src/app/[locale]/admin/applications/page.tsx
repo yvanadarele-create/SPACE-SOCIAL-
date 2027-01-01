@@ -23,7 +23,7 @@ export default async function Applications() {
           <p className="mt-3">{w.skills.map((s) => s.name).join(", ")}</p>
           <p className="text-muted">{m.languages.map((l) => languageName(l, locale)).join(", ")}{m.priceMinor !== null && `, ${m.priceMinor ? formatMoney(m.priceMinor, m.currency, locale) : all("common.free")}`}</p>
           {w.records.length > 0 && <><h3 className="mt-5 text-base">{all("mentorApp.records")}</h3><ul className="mt-1 list-inside list-disc">{w.records.map((r) => <li key={r.id}>{[all(`mentorApp.kinds.${r.kind}`), r.title, r.organization, [r.startYear, r.endYear].filter(Boolean).join("–")].filter(Boolean).join(", ")}</li>)}</ul></>}
-          <ActionForm action={adminApplication} hidden={{ id: m.userId }} className="mt-6 space-y-4 border-t border-line pt-5"><Textarea name="note" label={t("noteMentor")} rows={2} maxLength={1000} optional /><div className="flex flex-wrap gap-2"><Submit name="decision" value="approve">{t("approve")}</Submit><Submit name="decision" value="reject" className="btn btn-plain">{t("reject")}</Submit></div></ActionForm>
+          <ActionForm action={adminApplication} hidden={{ id: m.userId }} className="mt-6 space-y-4 border-t border-line pt-5"><Textarea name="note" label={t("noteMentor")} rows={2} maxLength={1000} /><div className="flex flex-wrap gap-2"><Submit name="decision" value="approve">{t("approve")}</Submit><Submit name="decision" value="reject" className="btn btn-plain">{t("reject")}</Submit></div></ActionForm>
         </Section>
       )) : <Empty title={t("noApplications")} />}
     </>

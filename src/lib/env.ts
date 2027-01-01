@@ -44,6 +44,9 @@ const schema = z.object({
   AI_API_KEY: opt,
   AI_BASE_URL: opt,
 
+  /** A Slack, Discord or Mattermost incoming webhook that is told about server errors. */
+  ERROR_WEBHOOK_URL: z.preprocess(blank, z.string().url().optional()),
+
   OPERATOR_NAME: opt,
   OPERATOR_ADDRESS: opt,
   CONTACT_EMAIL: opt,
