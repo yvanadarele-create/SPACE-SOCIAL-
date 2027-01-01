@@ -30,7 +30,7 @@ export function Avatar({ name, fileId, size = 48, alt = "" }: { name: string; fi
   const style = { width: size, height: size, fontSize: size * 0.38 };
   // eslint-disable-next-line @next/next/no-img-element -- private files need the visitor's own session
   if (fileId) return <img src={`/api/files/${fileId}`} alt={alt} width={size} height={size} style={style} className="shrink-0 rounded-full bg-purple-soft object-cover" />;
-  const initials = name.split(/\s+/).map((w) => w[0]).filter(Boolean).slice(0, 2).join("").toUpperCase();
+  const initials = (name.match(/\p{L}[\p{L}\p{M}'’-]*/gu) ?? ["?"]).map((w) => w[0]).slice(0, 2).join("").toUpperCase();
   return <span aria-hidden style={style} className="wide inline-flex shrink-0 items-center justify-center rounded-full bg-purple-soft font-semibold text-purple-deep">{initials}</span>;
 }
 export function PageTitle({ title, lead, children }: { title: ReactNode; lead?: ReactNode; children?: ReactNode }) {

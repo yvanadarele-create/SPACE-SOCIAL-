@@ -26,7 +26,7 @@ export function PublishPanel({ w, needsReview }: { w: Workspace; needsReview: bo
             : w.canPublish && state !== "submitted" ? <ActionForm action={publishProfile} className=""><Submit>{t(state === "hidden" || !needsReview ? "publish" : "submit")}</Submit></ActionForm> : null}
         </div>
       </div>
-      {w.missing.length > 0 && <><h3 className="mt-5 text-base">{t("missing")}</h3><ul className="mt-2 flex flex-wrap gap-2">{w.missing.map((m) => <li key={m}><Link href={HREF[m] ?? "/mentor/profile#basics"}><Badge tone="gold">{t(`step.${m}`)}</Badge></Link></li>)}</ul></>}
+      {w.missing.length > 0 && <><h3 className="mt-5 text-base">{t(w.canPublish || state === "published" ? "improve" : "missing")}</h3><ul className="mt-2 flex flex-wrap gap-2">{w.missing.map((m) => <li key={m}><Link href={HREF[m] ?? "/mentor/profile#basics"}><Badge tone="gold">{t(`step.${m}`)}</Badge></Link></li>)}</ul></>}
     </section>
   );
 }

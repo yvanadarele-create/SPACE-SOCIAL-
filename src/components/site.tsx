@@ -21,7 +21,7 @@ export async function SiteHeader() {
   const actor = await getActor();
   const account = actor
     ? <Link href="/dashboard" className="btn btn-gold btn-small">{t("dashboard")}</Link>
-    : <><Link href="/sign-in" className="btn btn-dark btn-small">{t("signIn")}</Link><Link href="/sign-up" className="btn btn-gold btn-small">{t("signUp")}</Link></>;
+    : <><Link href="/sign-in" className="btn btn-dark btn-small">{t("signIn")}</Link><Link href="/sign-up" className="btn btn-gold btn-small max-sm:!hidden">{t("signUp")}</Link></>;
   return (
     <header className="on-dark sticky top-0 z-40 bg-cosmic">
       <div className="wrap relative flex min-h-16 items-center gap-4">
@@ -29,12 +29,13 @@ export async function SiteHeader() {
         <nav aria-label={t("main")} className="ml-4 hidden flex-1 xl:flex">
           {MAIN.map(([href, k]) => <NavLink key={href} href={href} className="whitespace-nowrap rounded-md px-2.5 py-2 font-medium text-lilac hover:text-white" active="!text-white underline decoration-gold decoration-2 underline-offset-8">{t(k)}</NavLink>)}
         </nav>
-        <div className="ml-auto flex items-center gap-2 xl:ml-0"><LanguageSwitcher /><div className="hidden items-center gap-2 xl:flex">{account}</div></div>
-      </div>
-      <div className="wrap border-t border-cosmic-2 py-1 xl:hidden">
-        <div className="-ml-2 flex items-center justify-between gap-2"><MobileMenu>
-          <nav aria-label={t("main")} className="flex flex-col">{MAIN.map(([href, k]) => <NavLink key={href} href={href} className="border-b border-cosmic-2 py-3.5 text-lg font-medium">{t(k)}</NavLink>)}</nav>
-        </MobileMenu><div className="flex gap-2">{account}</div></div>
+        <div className="ml-auto flex items-center gap-2 xl:ml-0">
+          <div className="hidden sm:block"><LanguageSwitcher /></div>{account}
+          <div className="-mr-2 xl:hidden"><MobileMenu>
+            <nav aria-label={t("main")} className="flex flex-col">{MAIN.map(([href, k]) => <NavLink key={href} href={href} className="border-b border-cosmic-2 py-3.5 text-lg font-medium">{t(k)}</NavLink>)}</nav>
+            <div className="mt-5 flex flex-wrap items-center justify-between gap-3 sm:hidden"><LanguageSwitcher />{!actor && <Link href="/sign-up" className="btn btn-gold btn-small">{t("signUp")}</Link>}</div>
+          </MobileMenu></div>
+        </div>
       </div>
     </header>
   );

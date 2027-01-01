@@ -60,7 +60,12 @@ export type FormAction = (prev: FormState, fd: FormData) => Promise<FormState>;
 export function ActionForm({ action, children, className = "space-y-5", hidden, resetOnSuccess = false, onSuccess, sent, label }: {
   action: FormAction; children: ReactNode; className?: string; hidden?: Record<string, string>; resetOnSuccess?: boolean; onSuccess?: (data: unknown) => void; sent?: ReactNode; label?: string;
 }) {
-  const [state, dispatch, pending] = useActionState(action, START);
+  // Confirmed here and not in the effect below: a form that disappears with its success ("Accept") never runs that effect.
+  const [state, dispatch, pending] = useActionState(async (prev: FormState, fd: FormData) => {
+    const next = await action(prev, fd);
+    if (next?.ok && next.message) toast(next.message);
+    return next;
+  }, START);
   const form = useRef<HTMLFormElement>(null);
   const close = useContext(ModalContext);
   const success = useRef(onSuccess);
@@ -68,7 +73,6 @@ export function ActionForm({ action, children, className = "space-y-5", hidden, 
   useEffect(() => {
     if (!state.at) return;
     if (state.ok) {
-      if (state.message) toast(state.message);
       if (resetOnSuccess) form.current?.reset();
       success.current?.(state.data);
       close?.();

@@ -28,9 +28,9 @@ export function AvailabilityEditor({ initial, labels }: { initial: Omit<W, "key"
               <div className="space-y-2">
                 {mine.map((w) => (
                   <div key={w.key} className="flex items-center gap-2">
-                    <input type="time" aria-label={`${day}, ${labels.start}`} value={w.start} onChange={(e) => change(w.key, { start: e.target.value })} className="input !w-32" />
+                    <input type="time" aria-label={`${day}, ${labels.start}`} value={w.start} onChange={(e) => change(w.key, { start: e.target.value })} className="input !w-36 !px-2.5" />
                     <span aria-hidden>–</span>
-                    <input type="time" aria-label={`${day}, ${labels.end}`} value={w.end} onChange={(e) => change(w.key, { end: e.target.value })} className="input !w-32" />
+                    <input type="time" aria-label={`${day}, ${labels.end}`} value={w.end} onChange={(e) => change(w.key, { end: e.target.value })} className="input !w-36 !px-2.5" />
                     <button type="button" aria-label={`${day}, ${labels.remove}`} onClick={() => setRows(rows.filter((x) => x.key !== w.key))} className="rounded-md p-2.5 text-muted hover:bg-paper hover:text-ink"><X aria-hidden className="size-5" /></button>
                   </div>
                 ))}

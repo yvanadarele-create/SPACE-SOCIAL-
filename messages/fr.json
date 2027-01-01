@@ -603,7 +603,8 @@
     "fee": "Frais",
     "net": "Vous recevez",
     "seeker": "Chercheur",
-    "reference": "Référence du virement"
+    "reference": "Référence du virement",
+    "improve": "Pour renforcer votre profil"
   },
   "payout": {
     "requested": "Demandé",

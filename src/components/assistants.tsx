@@ -4,6 +4,7 @@ import { Sparkles } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useState, type ReactNode } from "react";
 import { askDiscovery, askOnboarding, askSupport } from "@/app/actions";
+import { Link } from "@/i18n/navigation";
 import { localized } from "@/lib/localized";
 import type { DiscoveryAnswer, OnboardingAnswer, SupportAnswer } from "@/server/ai/agents";
 import { ActionForm, Input, Submit, Textarea } from "./form";
@@ -32,6 +33,7 @@ export function DiscoveryAssistant() {
         <AiAnswer provider={a.provider}>
           <p className="mb-3">{a.categories.length ? t("understood", { areas: a.categories.map((c) => localized(c.name, locale)).join(", ") }) : t("noArea")}</p>
           {a.results.length ? <MentorList>{a.results.map((r) => <MentorRow key={r.mentor.id} mentor={r.mentor} reasons={r.reasons} />)}</MentorList> : <p className="font-medium">{t("noMatch")}</p>}
+          <p className="mt-4"><Link href="/contact" className="link font-medium">{t("human")}</Link></p>
         </AiAnswer>
       )}
     </div>

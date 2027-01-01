@@ -603,7 +603,8 @@
     "fee": "Fee",
     "net": "You receive",
     "seeker": "Seeker",
-    "reference": "Transfer reference"
+    "reference": "Transfer reference",
+    "improve": "To make your profile stronger"
   },
   "payout": {
     "requested": "Requested",
