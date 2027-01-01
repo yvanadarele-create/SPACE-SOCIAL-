@@ -2,7 +2,7 @@ import createNextIntlPlugin from "next-intl/plugin";
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  output: "standalone",
+  output: process.env.VERCEL ? undefined : "standalone",
   poweredByHeader: false,
   outputFileTracingIncludes: { "/**": ["./content/legal/**", "./drizzle/**"] },
   serverExternalPackages: ["pg", "sharp"],

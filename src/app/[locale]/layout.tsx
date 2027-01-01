@@ -3,11 +3,13 @@ import type { Metadata, Viewport } from "next";
 import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
+import { after } from "next/server";
 import type { ReactNode } from "react";
 import { Cosmos } from "@/components/cosmos";
 import { Toaster } from "@/components/form";
 import { isLocale, loadMessages } from "@/i18n/messages";
 import { env } from "@/lib/env";
+import { runJobsIfDue } from "@/server/jobs";
 
 export const viewport: Viewport = { themeColor: "#000000", colorScheme: "dark" };
 export async function generateMetadata(): Promise<Metadata> {
@@ -27,6 +29,7 @@ const CLIENT = ["common", "auth", "nav", "ai", "booking", "reason", "mentor", "e
 export default async function RootLayout({ children, params }: { children: ReactNode; params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
+  if (process.env.VERCEL) after(() => runJobsIfDue());
   const all = loadMessages(locale);
   const t = await getTranslations("common");
   return (

@@ -4,10 +4,15 @@ import { z } from "zod";
 const blank = (v: unknown) => (v === "" ? undefined : v);
 const opt = z.preprocess(blank, z.string().optional());
 
+/** On Vercel the site's own address is known, so APP_URL is only needed for a domain that differs from it. */
+const siteUrl = (v: unknown) => blank(v) ?? (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : undefined);
+
 const schema = z.object({
   APP_ENV: z.enum(["development", "test", "staging", "production"]).default("development"),
-  APP_URL: z.string().url().default("http://localhost:3000"),
+  APP_URL: z.preprocess(siteUrl, z.string().url().default("http://localhost:3000")),
   DATABASE_URL: z.string().min(1),
+  /** The direct address, when DATABASE_URL goes through a connection pooler. Live updates and migrations need it. */
+  DATABASE_URL_UNPOOLED: opt,
   DATABASE_SSL: z.enum(["true", "false"]).default("false"),
   AUTH_SECRET: z.string().min(32),
   ENCRYPTION_KEY: z.string().regex(/^[0-9a-f]{64}$/i, "must be 64 hex characters"),
@@ -28,7 +33,7 @@ const schema = z.object({
   SMTP_URL: opt,
   BREVO_API_KEY: opt,
 
-  STORAGE_PROVIDER: z.enum(["local", "s3"]).default("local"),
+  STORAGE_PROVIDER: z.enum(["local", "s3", "vercel-blob"]).default("local"),
   STORAGE_LOCAL_DIR: z.string().default("./.storage"),
   S3_BUCKET: opt,
   S3_REGION: z.string().default("auto"),
@@ -85,6 +90,7 @@ export function env(): Env {
   if (e.EMAIL_PROVIDER === "smtp" && !e.SMTP_URL) problems.push("SMTP_URL is missing");
   if (e.EMAIL_PROVIDER === "brevo" && !e.BREVO_API_KEY) problems.push("BREVO_API_KEY is missing");
   if (e.STORAGE_PROVIDER === "s3" && !e.S3_BUCKET) problems.push("S3_BUCKET is missing");
+  if (process.env.VERCEL && e.STORAGE_PROVIDER === "local") problems.push("STORAGE_PROVIDER must be vercel-blob or s3 on Vercel, where the disk is not kept");
   if (e.AI_PROVIDER !== "rules" && (!e.AI_API_KEY || !e.AI_MODEL)) problems.push("AI_API_KEY and AI_MODEL are required");
   if (e.MEETING_PROVIDER === "livekit") {
     if (!e.LIVEKIT_URL || !e.LIVEKIT_API_KEY || !e.LIVEKIT_API_SECRET) problems.push("LiveKit settings are missing");

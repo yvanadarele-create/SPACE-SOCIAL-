@@ -9,8 +9,9 @@ import { log } from "./log";
  */
 const CHANNEL = "space_live";
 type Listener = () => void;
-const store = globalThis as unknown as { __live?: { users: Map<string, Set<Listener>>; client: Promise<void> | null } };
-const live = (store.__live ??= { users: new Map(), client: null });
+type Live = { users: Map<string, Set<Listener>>; client: Promise<void> | null; close?: () => void };
+const store = globalThis as unknown as { __live?: Live };
+const live: Live = (store.__live ??= { users: new Map(), client: null });
 
 export async function publish(userIds: string[]) {
   const ids = [...new Set(userIds)];
@@ -19,11 +20,12 @@ export async function publish(userIds: string[]) {
 }
 
 function connect(): Promise<void> {
-  const c = new Client({ connectionString: env().DATABASE_URL, ssl: env().DATABASE_SSL === "true" ? { rejectUnauthorized: true } : undefined, keepAlive: true });
+  const c = new Client({ connectionString: env().DATABASE_URL_UNPOOLED ?? env().DATABASE_URL, ssl: env().DATABASE_SSL === "true" ? { rejectUnauthorized: true } : undefined, keepAlive: true });
   const again = () => { if (live.client === mine) { live.client = null; c.end().catch(() => {}); if (live.users.size) setTimeout(() => { live.client ??= connect(); }, 2000).unref(); } };
   c.on("error", again);
   c.on("end", again);
   c.on("notification", (m: Notification) => { for (const id of (m.payload ?? "").split(",")) live.users.get(id)?.forEach((l: Listener) => l()); });
+  live.close = () => { if (live.client === mine) live.client = null; c.end().catch(() => {}); };
   const mine: Promise<void> = c.connect().then(() => c.query(`listen ${CHANNEL}`)).then(() => undefined).catch((e) => { log.error("live.connect_failed", e); again(); });
   return mine;
 }
@@ -32,5 +34,10 @@ export async function subscribe(userId: string, listener: Listener): Promise<() 
   set.add(listener);
   live.users.set(userId, set);
   await (live.client ??= connect());
-  return () => { set.delete(listener); if (!set.size) live.users.delete(userId); };
+  return () => {
+    set.delete(listener);
+    if (!set.size && live.users.get(userId) === set) live.users.delete(userId);
+    // Nobody is listening any more, so the database may rest. The next page opens a new connection.
+    if (!live.users.size) live.close?.();
+  };
 }

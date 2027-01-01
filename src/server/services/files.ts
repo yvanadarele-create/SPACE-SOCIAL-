@@ -8,7 +8,8 @@ import { audit } from "../audit";
 import { AppError } from "../errors";
 import { listed } from "./discovery";
 
-export const MAX_BYTES = 5 * 1024 * 1024;
+/** 4 MB: Vercel refuses a request above 4.5 MB before it reaches the site. */
+export const MAX_BYTES = 4 * 1024 * 1024;
 const MAX_FILES = 40, MAX_ATTACHMENTS = 500;
 
 /** Decides from the file's own first bytes. The name and type sent by the browser are ignored. */

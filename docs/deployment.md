@@ -19,6 +19,23 @@ docker run -p 3000:3000 --env-file production.env -v space-files:/data space-soc
 - The container listens on `0.0.0.0`. Do not set it to `127.0.0.1`: Next.js then redirects for ever behind a proxy. `BIND_ADDRESS` changes it if you must.
 - With `STORAGE_PROVIDER=local`, set `STORAGE_LOCAL_DIR=/data` and give `/data` a lasting disk that the `node` user can write to. To run several copies of the server, use `s3`.
 
+## Vercel
+
+`vercel.json` holds the build, the region (Frankfurt) and a daily scheduled job. On each release the build brings the database up to date, adds the categories and then builds the site. If one step fails, the earlier release stays online.
+
+1. Create the project from the repository. Connect a Postgres database from the Marketplace (Neon) under Storage. It adds `DATABASE_URL` and `DATABASE_URL_UNPOOLED`. Set `DATABASE_SSL=true`.
+2. Create a **private** Blob store, connect it to the project, and set `STORAGE_PROVIDER=vercel-blob`.
+3. Add `AUTH_SECRET`, `ENCRYPTION_KEY` and `CRON_SECRET` (each from `openssl rand -hex 32`), `APP_ENV`, and the settings in [configuration.md](configuration.md). Mark secrets as Sensitive. `APP_URL` is only needed when your own domain differs from the one Vercel reports.
+4. Deploy. A changed setting only counts from the next release: Deployments, latest one, Redeploy.
+5. First administrator: create the account on the website, set `FIRST_ADMIN_EMAIL` to its address, redeploy, then remove the setting. It does nothing once the site has an administrator. Do not set it before you have created that account yourself.
+
+Good to know:
+
+- The free plan is for personal, non-commercial use and starts scheduled jobs once a day. The site therefore also runs the jobs after a page visit, at most every 15 minutes. With no visitors, reminders can be late. On a paid plan, change the schedule in `vercel.json` to `*/15 * * * *`.
+- Vercel refuses requests above 4.5 MB, so uploads stop at 4 MB.
+- Live updates hold one connection per open page, for 4 minutes at a time. This uses up the plan's function time.
+- Do not point preview releases at the live database: each build changes the database it is connected to.
+
 ## Render
 
 `render.yaml` describes the site, a database, a disk and the scheduled jobs. In Render, choose New, then Blueprint, and select this repository. It asks for the values that only you know. `ENCRYPTION_KEY` must come from `openssl rand -hex 32`. Check the prices that Render shows before you confirm. The file starts a staging site. After the first release, upload a photo to check that the disk can be written to. For production, create a second Blueprint with other names and real keys.

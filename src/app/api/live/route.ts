@@ -5,7 +5,9 @@ import { getActor } from "@/server/session";
 
 export const dynamic = "force-dynamic";
 /** How long one connection stays open. The browser then opens a new one, and the session is checked again. */
-const LIFETIME = 5 * 60_000;
+const LIFETIME = 4 * 60_000;
+/** In seconds, and only read by Vercel: must be longer than the lifetime above. */
+export const maxDuration = 300;
 
 /** One quiet connection for each open page. It says "changed" and nothing else. */
 export async function GET(req: Request) {

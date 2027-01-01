@@ -1,6 +1,7 @@
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { DeleteObjectCommand, GetObjectCommand, PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
+import { del, get, put } from "@vercel/blob";
 import { env } from "@/lib/env";
 
 /** Private by design: there is no public URL. Files are only served through /api/files after an access check. */
@@ -32,4 +33,14 @@ const s3: Storage = {
   },
   async remove(Key) { await s3c().send(new DeleteObjectCommand({ Bucket: env().S3_BUCKET, Key })); },
 };
-export const storage = (): Storage => (env().STORAGE_PROVIDER === "s3" ? s3 : local);
+/** A private Vercel Blob store. Its credentials come from the connection between the store and the project. */
+const blob: Storage = {
+  async put(key, body, contentType) { await put(key, body, { access: "private", contentType }); },
+  async get(key) {
+    const r = await get(key, { access: "private", useCache: false });
+    if (r?.statusCode !== 200) throw new Error("The stored file is missing");
+    return Buffer.from(await new Response(r.stream).arrayBuffer());
+  },
+  remove: (key) => del(key),
+};
+export const storage = (): Storage => ({ local, s3, "vercel-blob": blob })[env().STORAGE_PROVIDER];
