@@ -17,6 +17,8 @@ export default defineConfig({
     env: {
       PORT: String(PORT), APP_ENV: "test", APP_URL: `http://localhost:${PORT}`, DATABASE_URL: database, AUTH_SECRET: "a".repeat(64), ENCRYPTION_KEY: "b".repeat(64), CRON_SECRET: "c".repeat(32),
       PAYMENT_PROVIDERS: "test", EMAIL_PROVIDER: "log", STORAGE_PROVIDER: "local", STORAGE_LOCAL_DIR: "./.storage-test", AI_PROVIDER: "rules", MENTOR_REVIEW_REQUIRED: "true",
+      // Set LIVEKIT_URL (see docs/testing.md) to run room.spec.ts against a local video server. All other tests run without it.
+      ...(process.env.LIVEKIT_URL ? { MEETING_PROVIDER: "livekit", LIVEKIT_URL: process.env.LIVEKIT_URL, LIVEKIT_API_KEY: process.env.LIVEKIT_API_KEY ?? "devkey", LIVEKIT_API_SECRET: process.env.LIVEKIT_API_SECRET ?? "secret" } : {}),
     },
   },
 });

@@ -28,7 +28,7 @@ Nous envoyons le remboursement vers le moyen de paiement d’origine sous 2 jour
 
 ## Revenus et versements des mentors
 
-La part du mentor devient disponible 7 jours après la séance, sauf si un litige est ouvert. Les mentors demandent un versement sur leur page Revenus. Nous vérifions chaque demande et visons un envoi sous 5 jours ouvrés. Si un transfert échoue, le montant redevient disponible.
+La part du mentor devient disponible 7 jours après la séance, sauf si un litige est ouvert. C’est aussi le cas quand un Seeker annule trop tard pour être remboursé. Les mentors demandent un versement sur leur page Revenus. Nous vérifions chaque demande et visons un envoi sous 5 jours ouvrés. Un versement n’est indiqué comme payé que lorsque la banque, l’opérateur ou la société de paiement l’a confirmé. Si un transfert échoue, le montant redevient disponible.
 
 ## Contestations bancaires
 

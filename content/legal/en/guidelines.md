@@ -25,6 +25,8 @@ Space Social works when people can speak openly about what they know and what th
 
 **Payments outside Space Social.** Asking for, or offering, payment elsewhere for a session arranged here. We cannot protect or refund those payments.
 
+**Moving the contact elsewhere.** Giving, or asking for, a phone number, an email address, or a link to another app in messages, requests, profiles or reviews. Everything you need for a session is here.
+
 **Illegal activity**, or help with it.
 
 **Abuse of the service.** Spam, fake accounts, fake reviews, or attempts to get around a block or a suspension.
@@ -38,6 +40,14 @@ Mentors share experience. They are not an emergency service. If you or someone e
 Use “Report” on a profile, a message, a booking or a review. You can also block someone at any time. They are not told who reported them.
 
 An automatic check also looks for signs of threats, scams and harassment in messages. It can only ask a person to look. It never punishes anyone.
+
+## The contact check
+
+Before a text is sent, software on our own server looks for phone numbers, addresses, links to other apps and offers to pay elsewhere. A text that clearly contains one is not delivered, and you are told why. A doubtful text is delivered, and a person may look at it later.
+
+The check can be wrong in both directions. If your text was stopped by mistake, ask for a second look under Messages, “Message protection”. An administrator reads that text and your explanation. If you were right, the message is delivered and is not counted. After three stopped texts in 30 days, an administrator looks at the situation. The software never restricts or suspends an account.
+
+We cannot prevent every exchange of contact details. We never read the contacts or other information on your device.
 
 ## What happens next
 

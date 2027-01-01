@@ -22,12 +22,13 @@ export default async function MentorOverview() {
   return (
     <>
       <PageTitle title={t("dash.hello", { name: actor.displayName })}>{w && !w.profile.published && <Link href="/mentor/profile" className="btn btn-plain">{t("mentorApp.continueProfile")}</Link>}</PageTitle>
-      {w && <PublishPanel w={w} needsReview={env().MENTOR_REVIEW_REQUIRED !== "false"} />}
+      {w && !w.profile.published && <PublishPanel w={w} needsReview={env().MENTOR_REVIEW_REQUIRED !== "false"} />}
       {requests.length > 0 && <Section title={t("mentorApp.requests")} aside={all("/mentor/requests")} sheet={false}><BookingList rows={requests} as="mentor" tz={actor.timezone} actions={(r) => r.b.status === "requested" && <RequestActions id={r.b.id} size="btn-small" />} /></Section>}
-      <Section title={t("mentorApp.upcoming")} aside={upcoming.length ? all("/mentor/sessions") : null} sheet={false}>{upcoming.length ? <BookingList rows={upcoming} as="mentor" tz={actor.timezone} /> : <Quiet>{t("mentorApp.noUpcoming")}</Quiet>}</Section>
       <Section title={t("mentorApp.earnings")} aside={all("/mentor/earnings")} sheet={false}><MoneySummary balances={balances} currency={w?.profile.currency ?? "XOF"} counts={counts} /></Section>
+      <Section title={t("mentorApp.upcoming")} aside={upcoming.length ? all("/mentor/sessions") : null} sheet={false}>{upcoming.length ? <BookingList rows={upcoming} as="mentor" tz={actor.timezone} /> : <Quiet>{t("mentorApp.noUpcoming")}</Quiet>}</Section>
       {chats.length > 0 && <Section title={t("seeker.recent")} aside={all("/messages")} sheet={false}><ConversationList rows={chats} tz={actor.timezone} /></Section>}
       {reviews.length > 0 && <Section title={t("mentorApp.reviews")} aside={all("/mentor/reviews")} sheet={false}><ReviewList rows={reviews.slice(0, 3)} /></Section>}
+      {w?.profile.published && <Section title={t("mentorApp.yourProfile")} sheet={false}><PublishPanel w={w} needsReview={env().MENTOR_REVIEW_REQUIRED !== "false"} /></Section>}
     </>
   );
 }

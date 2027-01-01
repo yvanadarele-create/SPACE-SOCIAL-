@@ -21,7 +21,7 @@ export function AttachFile({ label, remove, hint }: { label: string; remove: str
 }
 export function Attachment({ id, name, image, spaced, openLabel }: { id: string; name: string; image: boolean; spaced: boolean; openLabel: string }) {
   return (
-    <a href={`/api/files/${id}`} target="_blank" rel="noopener noreferrer" aria-label={openLabel} className={`${spaced ? "mt-2" : ""} ${image ? "block" : "flex items-center gap-2 underline underline-offset-4"}`}>
+    <a href={`/api/files/${id}`} target="_blank" rel="noopener noreferrer" aria-label={`${name}, ${openLabel}`} className={`${spaced ? "mt-2" : ""} ${image ? "block" : "flex items-center gap-2 underline underline-offset-4"}`}>
       {/* eslint-disable-next-line @next/next/no-img-element -- private files need the visitor's own session */}
       {image ? <img src={`/api/files/${id}`} alt={name} loading="lazy" className="max-h-72 max-w-full rounded-xl" /> : <><FileText aria-hidden className="size-5 shrink-0" />{name}</>}
     </a>

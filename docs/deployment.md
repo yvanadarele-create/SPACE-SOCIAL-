@@ -15,7 +15,7 @@ docker run --env-file production.env space-social sh -c "npm run db:migrate && n
 docker run -p 3000:3000 --env-file production.env -v space-files:/data space-social
 ```
 
-- Put an https proxy in front of the server.
+- Put an https proxy in front of the server. It must not buffer `/api/live`, which stays open for up to 5 minutes.
 - The container listens on `0.0.0.0`. Do not set it to `127.0.0.1`: Next.js then redirects for ever behind a proxy. `BIND_ADDRESS` changes it if you must.
 - With `STORAGE_PROVIDER=local`, set `STORAGE_LOCAL_DIR=/data` and give `/data` a lasting disk that the `node` user can write to. To run several copies of the server, use `s3`.
 
@@ -48,10 +48,11 @@ Rate limits need `TRUST_PROXY_HOPS` to match your host. If it is too low, all vi
 
 1. `OPERATOR_NAME`, `OPERATOR_ADDRESS` and `CONTACT_EMAIL` are set, and a lawyer has approved the legal texts.
 2. The payment tests in [configuration](configuration.md) pass on staging with the company's test keys.
-3. A real confirmation email arrives, and not in spam.
-4. A backup was restored once into an empty database. See [backups](backups.md).
-5. The scheduled jobs and the uptime monitor run.
-6. Only the right people are administrators.
+3. Two people on two networks held a session in the video room, one of them on a phone.
+4. A real confirmation email arrives, and not in spam.
+5. A backup was restored once into an empty database. See [backups](backups.md).
+6. The scheduled jobs and the uptime monitor run.
+7. Only the right people are administrators.
 
 ## Going back
 

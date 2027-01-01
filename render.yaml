@@ -22,6 +22,11 @@ services:
       - { key: STORAGE_LOCAL_DIR, value: /data }
       - { key: PAYMENT_PROVIDERS, value: test }
       - { key: EMAIL_PROVIDER, value: log }
+      # Change to "livekit" after filling in the three LIVEKIT values.
+      - { key: MEETING_PROVIDER, value: manual }
+      - { key: LIVEKIT_URL, sync: false }
+      - { key: LIVEKIT_API_KEY, sync: false }
+      - { key: LIVEKIT_API_SECRET, sync: false }
       - { key: EMAIL_FROM, sync: false }
       - { key: OPERATOR_NAME, sync: false }
       - { key: OPERATOR_ADDRESS, sync: false }

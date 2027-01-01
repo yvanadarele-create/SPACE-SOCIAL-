@@ -6,7 +6,7 @@ The mentor sets the price. You see the full amount and the currency before you p
 
 ## Our fee
 
-Space Social keeps {{fee}} of the session price for running the service, support and payment handling. It is taken from the mentor’s share and is not added to your price.
+For new bookings, Space Social keeps {{fee}} of the session price for running the service, support and payment handling. It is taken from the mentor’s share and is not added to your price. If we change it, bookings already requested keep their rate.
 
 ## Paying
 
@@ -28,7 +28,7 @@ We send the refund to the original payment method within 2 working days. Your ba
 
 ## Mentor earnings and payouts
 
-The mentor’s share becomes available 7 days after the session, unless a dispute is open. Mentors ask for payouts on their Earnings page. We check each request and aim to send the transfer within 5 working days. If a transfer fails, the amount becomes available again.
+The mentor’s share becomes available 7 days after the session, unless a dispute is open. This is also true when a Seeker cancels too late for a refund. Mentors ask for payouts on their Earnings page. We check each request and aim to send the transfer within 5 working days. A payout is shown as paid only when the bank, operator or payment company has confirmed it. If a transfer fails, the amount becomes available again.
 
 ## Chargebacks
 

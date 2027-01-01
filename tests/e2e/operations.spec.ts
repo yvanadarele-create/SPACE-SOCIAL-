@@ -88,7 +88,7 @@ test("changes, refunds, disputes, payouts, reports and support", async ({ browse
     await dialog(admin).getByLabel("Reason, kept in the log").fill("The session lasted one hour.");
     await dialog(admin).getByRole("button", { name: "Save changes" }).click();
     await toast(admin, "Decision saved");
-    await sql("update bookings set completed_at = now() - interval '8 days' where id = $1", [id]);
+    await sql("update earnings set release_at = now() - interval '1 hour' where booking_id = $1", [id]);
     await mentor.goto("/mentor/earnings");
     await mentor.getByLabel("Mobile money", { exact: true }).check();
     await mentor.getByLabel("Account details").fill("Orange 0700000000 Omar");
@@ -106,9 +106,25 @@ test("changes, refunds, disputes, payouts, reports and support", async ({ browse
     await dialog(admin).getByLabel("New status").selectOption("paid");
     await dialog(admin).getByLabel(/Transfer reference/).fill("TX-1");
     await dialog(admin).getByRole("button", { name: "Update payout" }).click();
+    await expect(dialog(admin).getByRole("alert").first()).toBeVisible();
+    await dialog(admin).getByLabel(/confirmed that this transfer arrived/).check();
+    await dialog(admin).getByRole("button", { name: "Update payout" }).click();
     await toast(admin, "Changes saved");
     await mentor.reload();
     await expect(mentor.getByText("TX-1")).toBeVisible();
+  });
+  await test.step("the commission changes for new sessions only", async () => {
+    await admin.goto("/admin/commission");
+    await healthy(admin);
+    const now = Number((await sql("select bps from commission_rates order by created_at desc limit 1"))[0]?.bps ?? 1500), next = now === 1500 ? 1200 : 1500;
+    await admin.getByLabel("New rate, in percent").fill(String(next / 100));
+    await admin.getByLabel("Reason, kept in the log").fill(`Test ${tag}`);
+    await admin.getByLabel("Your Space Social password").fill(PASSWORD);
+    await button(admin, "Change commission").click();
+    await toast(admin, "New commission saved");
+    await expect(admin.getByText(`Test ${tag}`)).toBeVisible();
+    // Puts the starting rate back, because other tests count on it.
+    await sql("delete from commission_rates where reason = $1", [`Test ${tag}`]);
   });
   await test.step("a report, a block and an unblock", async () => {
     await seeker.goto(profile);

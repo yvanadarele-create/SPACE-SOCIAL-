@@ -20,11 +20,11 @@ export async function SiteHeader() {
   const t = await getTranslations("nav");
   const actor = await getActor();
   const account = actor
-    ? <Link href="/dashboard" className="btn btn-primary btn-small">{t("dashboard")}</Link>
+    ? <Link href="/dashboard" className="btn btn-primary btn-small max-sm:!px-3.5">{t("dashboard")}</Link>
     : <><Link href="/sign-in" className="btn btn-plain btn-small whitespace-nowrap">{t("signIn")}</Link><Link href="/sign-up" className="btn btn-primary btn-small whitespace-nowrap max-sm:!hidden">{t("signUp")}</Link></>;
   return (
     <header className="sticky top-3 z-40 px-3">
-      <div className="glass relative mx-auto flex min-h-15 max-w-[72rem] items-center gap-4 rounded-full py-1.5 pl-3 pr-2.5 sm:pl-4">
+      <div className="glass relative mx-auto flex min-h-15 max-w-[72rem] items-center gap-3 rounded-full py-1.5 pl-3 pr-2.5 sm:pl-4">
         <Brand label={t("home")} />
         <nav aria-label={t("main")} className="ml-4 hidden flex-1 xl:flex">
           {MAIN.map(([href, k]) => <NavLink key={href} href={href} className="whitespace-nowrap rounded-full px-3.5 py-2 text-[.95rem] font-medium text-soft transition-colors duration-200 hover:bg-white/8 hover:text-white" active="!text-white bg-white/12">{t(k)}</NavLink>)}

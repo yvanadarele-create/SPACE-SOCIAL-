@@ -22,7 +22,7 @@ Either person can propose another time. The session moves only if the other pers
 | --- | --- |
 | Anyone, before payment | Nothing is charged |
 | The Seeker, 24 hours or more before the start | Full refund |
-| The Seeker, less than 24 hours before the start | No refund |
+| The Seeker, less than 24 hours before the start | No refund. The mentor keeps their share for the reserved time |
 | The mentor, at any time before the start | Full refund |
 | Space Social, for example for safety reasons | Full refund |
 

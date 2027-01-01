@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { applyAsMentor, approve, button, healthy, newAdmin, PASSWORD, pay, request, signUp, sql, visitor } from "./helpers";
 
 /** The whole marketplace, by clicking only. The single shortcut is time: the session is moved to yesterday in the database. */
@@ -47,19 +47,49 @@ test("from two new accounts to a reviewed, paid session", async ({ browser, cont
     await expect(seeker.getByText("Payment confirmed.", { exact: false })).toBeVisible();
     await expect(seeker.getByRole("link", { name: "Join meeting" })).toHaveAttribute("href", "https://meet.google.com/bakery");
   });
-  await test.step("they write to each other", async () => {
+  const box = (p: Page) => p.getByRole("main").getByRole("textbox", { name: "Write a message" });
+  await test.step("a phone number is not delivered; an administrator can correct a mistake", async () => {
     await button(seeker, `Write to ${name}`).click();
     await seeker.waitForURL(/\/messages\//);
-    const box = seeker.getByRole("main").getByRole("textbox");
-    await box.fill("Shall I prepare my recipe costs?");
+    const chat = new URL(seeker.url()).pathname, text = `The bakery used to have the number 07 12 34 56 78 ${tag}`;
+    await mentor.goto(chat);
+    await box(seeker).fill(text);
+    await button(seeker, "Send").click();
+    await expect(seeker.getByText("This was not sent.", { exact: false })).toBeVisible();
+    await expect(box(seeker)).toHaveValue(text);
+    await seeker.getByRole("link", { name: "How this protects you" }).click();
+    await expect(seeker.getByText(text)).toBeVisible();
+    await healthy(seeker);
+    await button(seeker, "This was a mistake").click();
+    await seeker.getByRole("dialog").getByRole("textbox").fill("It is an old number that no longer exists.");
+    await seeker.getByRole("dialog").getByRole("button", { name: "Send", exact: true }).click();
+    await expect(seeker.getByText("Second look asked")).toBeVisible();
+    await expect(mentor.getByText(text)).toBeHidden();
+    await admin.goto("/admin/moderation");
+    await healthy(admin);
+    await admin.locator("section, li, form").filter({ hasText: text }).last().getByRole("button", { name: "It was fine" }).click();
+    await expect(admin.getByText(text)).toBeHidden();
+    // Nobody reloads this page: the message appears by itself.
+    await expect(mentor.getByText(text)).toBeVisible();
+    await seeker.goto(booking);
+  });
+  await test.step("they write to each other, with a file, and see it arrive", async () => {
+    await button(seeker, `Write to ${name}`).click();
+    await seeker.waitForURL(/\/messages\//);
+    await box(seeker).fill("Shall I prepare my recipe costs?");
     await button(seeker, "Send").click();
     await expect(seeker.getByText("Shall I prepare my recipe costs?").last()).toBeVisible();
+    await expect(seeker.getByText("Read", { exact: true })).toBeVisible();
     await mentor.goto("/messages");
     await healthy(mentor);
     await mentor.getByRole("main").getByRole("link", { name: new RegExp(`Seeker ${tag}`) }).first().click();
-    await mentor.getByRole("main").getByRole("textbox").fill("Yes, and last month's sales.");
+    await mentor.getByLabel("Write a message").fill("Yes, and last month's sales.");
+    await mentor.locator("input[type=file]").setInputFiles({ name: "template.pdf", mimeType: "application/pdf", buffer: Buffer.from("%PDF-1.4 template") });
     await button(mentor, "Send").click();
-    await expect(seeker.getByText("Yes, and last month's sales.")).toBeVisible({ timeout: 15_000 });
+    await expect(seeker.getByText("Yes, and last month's sales.")).toBeVisible();
+    const file = await seeker.getByRole("link", { name: /PDF|document/i }).getAttribute("href");
+    expect((await seeker.request.get(file!)).status()).toBe(200);
+    expect((await admin.request.get(file!)).status()).toBe(404);
     await healthy(seeker);
     await admin.goto(new URL(seeker.url()).pathname);
     await expect(admin.getByText("This page does not exist")).toBeVisible();
@@ -82,7 +112,7 @@ test("from two new accounts to a reviewed, paid session", async ({ browser, cont
     await healthy(mentor);
     for (const p of ["/seeker", "/seeker/bookings", "/seeker/saved", "/seeker/payments", "/seeker/reviews", "/notifications", "/settings"]) { await seeker.goto(p); await healthy(seeker); }
     for (const p of ["/mentor", "/mentor/sessions", "/mentor/reviews"]) { await mentor.goto(p); await healthy(mentor); }
-    for (const p of ["/admin", "/admin/users", "/admin/verification", "/admin/reports", "/admin/disputes", "/admin/bookings", "/admin/transactions", "/admin/categories", "/admin/privacy", "/admin/support", "/admin/audit"]) { await admin.goto(p); await healthy(admin); }
+    for (const p of ["/admin", "/admin/users", "/admin/verification", "/admin/reports", "/admin/disputes", "/admin/bookings", "/admin/transactions", "/admin/commission", "/admin/moderation?view=done", "/admin/categories", "/admin/privacy", "/admin/support", "/admin/audit"]) { await admin.goto(p); await healthy(admin); }
   });
   await test.step("the seeker downloads their data and deletes the account", async () => {
     await seeker.goto("/settings");

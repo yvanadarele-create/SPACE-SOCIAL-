@@ -30,7 +30,7 @@ Cette politique explique quelles informations personnelles Space Social détient
 | Gérer votre compte, vos réservations, messages et paiements | Informations de compte, de réservation, de message et de paiement | Notre contrat avec vous |
 | Présenter un mentor aux Seekers | Le profil public du mentor et ses avis | Notre contrat avec le mentor |
 | Suggérer des mentors | Vos préférences ou votre question, comparées aux profils des mentors | Notre contrat avec vous |
-| Protéger les personnes et empêcher la fraude | Journal de sécurité, signalements, contrôle automatique des messages pour repérer menaces, arnaques et harcèlement | Notre intérêt légitime, et le vôtre, à un service sûr |
+| Protéger les personnes et empêcher la fraude | Journal de sécurité, signalements, contrôle automatique des messages pour repérer menaces, arnaques, harcèlement et échange de coordonnées | Notre intérêt légitime, et le vôtre, à un service sûr |
 | Examiner un justificatif envoyé par un mentor | Le document ou le lien | La demande du mentor |
 | Tenir la comptabilité et respecter la loi | Réservations, paiements, remboursements et versements | Obligation légale |
 | Envoyer une question à un fournisseur d’IA externe, ou des nouvelles occasionnelles | Voir plus bas | Votre consentement, que vous pouvez retirer |
@@ -40,8 +40,8 @@ Les suggestions suivent des règles écrites et chacune indique ses raisons. Auc
 ## Qui les reçoit
 
 - **Les autres membres.** Le profil public d’un mentor est visible par tous tant qu’il est publié. Quand vous écrivez à quelqu’un ou réservez, cette personne voit votre nom, votre photo et ce que vous envoyez. Votre adresse e-mail n’est jamais affichée.
-- **Nos administrateurs**, lorsqu’ils examinent les candidatures, justificatifs, signalements, litiges, paiements et demandes. Ils ne parcourent pas les messages privés. Ils ne voient un message que s’il a été signalé par un participant ou par un contrôle automatique de sécurité, et seulement le texte concerné.
-- **Les sociétés qui travaillent pour nous** sous contrat : hébergement et base de données, stockage de fichiers, envoi d’e-mails, et les sociétés de paiement Paystack ou Stripe, également responsables des informations de paiement qu’elles collectent.
+- **Nos administrateurs**, lorsqu’ils examinent les candidatures, justificatifs, signalements, litiges, paiements et demandes. Ils ne parcourent pas les messages privés. Ils ne voient un message que s’il a été signalé par un participant ou arrêté ou signalé par un contrôle automatique, et seulement le texte concerné.
+- **Les sociétés qui travaillent pour nous** sous contrat : hébergement et base de données, stockage de fichiers, envoi d’e-mails, le service vidéo qui transporte l’image et le son d’une séance tenue dans notre propre salle (les séances ne sont pas enregistrées), et les sociétés de paiement Paystack ou Stripe, également responsables des informations de paiement qu’elles collectent.
 - **Les autorités**, lorsque la loi nous y oblige.
 
 Nous ne vendons pas d’informations personnelles.
@@ -57,6 +57,7 @@ Nos assistants peuvent fonctionner entièrement sur notre serveur, sans sociét�
 | Compte, profil, réservations et messages | Tant que votre compte existe |
 | Fichiers justificatifs | 90 jours après la décision |
 | Notifications | 180 jours |
+| Textes arrêtés ou notés par le contrôle des coordonnées | 180 jours |
 | Journal de sécurité | 365 jours |
 | Notes d’utilisation des assistants | 90 jours |
 | Messages d’assistance traités | 730 jours |

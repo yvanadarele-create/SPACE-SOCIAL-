@@ -30,7 +30,7 @@ This policy explains what personal information Space Social holds about you, why
 | Run your account, bookings, messages and payments | Account, booking, message and payment information | Our contract with you |
 | Show a mentor to Seekers | The mentor’s public profile and reviews | Our contract with the mentor |
 | Suggest mentors | Your stated preferences or your question, compared with mentor profiles | Our contract with you |
-| Keep people safe and stop fraud | Security log, reports, automatic checks of messages for threats, scams and harassment | Our legitimate interest in a safe service, and yours |
+| Keep people safe and stop fraud | Security log, reports, automatic checks of messages for threats, scams, harassment and shared contact details | Our legitimate interest in a safe service, and yours |
 | Check evidence sent by a mentor | The document or link | The mentor’s request |
 | Keep accounts and meet legal duties | Bookings, payments, refunds and payouts | Legal obligation |
 | Send a question to an outside AI provider, or occasional news | See below | Your consent, which you can withdraw |
@@ -40,8 +40,8 @@ Suggestions follow written rules, and each one shows its reasons. No automatic d
 ## Who receives it
 
 - **Other members.** A mentor’s public profile is visible to everyone while it is listed. When you write to or book someone, they see your name, your photo and what you send. Your email address is never shown.
-- **Our administrators**, when they review applications, evidence, reports, disputes, payments and requests. Administrators do not browse private messages. They see a message only when it has been reported by a participant or flagged by an automatic safety check, and then only the text concerned.
-- **Companies that work for us** under contract: hosting and database, file storage, email delivery, and the payment companies Paystack or Stripe, which are also responsible in their own right for the payment information they collect.
+- **Our administrators**, when they review applications, evidence, reports, disputes, payments and requests. Administrators do not browse private messages. They see a message only when it has been reported by a participant or flagged or stopped by an automatic check, and then only the text concerned.
+- **Companies that work for us** under contract: hosting and database, file storage, email delivery, the video service that carries the picture and sound of a session held in our own room (sessions are not recorded), and the payment companies Paystack or Stripe, which are also responsible in their own right for the payment information they collect.
 - **Authorities**, when the law obliges us.
 
 We do not sell personal information.
@@ -57,6 +57,7 @@ Our assistants can work entirely on our own server, with no outside company. If 
 | Account, profile, bookings and messages | While your account exists |
 | Evidence files | 90 days after the decision |
 | Notifications | 180 days |
+| Texts stopped or noted by the contact check | 180 days |
 | Security log | 365 days |
 | Notes of assistant use | 90 days |
 | Answered support messages | 730 days |

@@ -25,6 +25,8 @@ Space Social fonctionne quand chacun peut parler librement de ce qu’il sait et
 
 **Paiements hors de Space Social.** Demander ou proposer un paiement ailleurs pour une séance organisée ici. Nous ne pouvons ni protéger ni rembourser ces paiements.
 
+**Déplacer le contact ailleurs.** Donner ou demander un numéro de téléphone, une adresse e-mail ou un lien vers une autre application dans les messages, les demandes, les profils ou les avis. Tout ce qu’il faut pour une séance se trouve ici.
+
 **Activité illégale**, ou aide à une telle activité.
 
 **Abus du service.** Spam, faux comptes, faux avis, ou tentatives de contourner un blocage ou une suspension.
@@ -38,6 +40,14 @@ Les mentors partagent une expérience. Ils ne sont pas un service d’urgence. S
 Utilisez « Signaler » sur un profil, un message, une réservation ou un avis. Vous pouvez aussi bloquer quelqu’un à tout moment. La personne ne sait pas qui l’a signalée.
 
 Un contrôle automatique recherche aussi des signes de menaces, d’arnaques et de harcèlement dans les messages. Il peut seulement demander à une personne de regarder. Il ne sanctionne jamais personne.
+
+## Le contrôle des coordonnées
+
+Avant l’envoi d’un texte, un logiciel sur notre propre serveur recherche les numéros de téléphone, les adresses, les liens vers d’autres applications et les offres de paiement ailleurs. Un texte qui en contient clairement n’est pas remis, et vous savez pourquoi. Un texte douteux est remis, et une personne peut le relire plus tard.
+
+Le contrôle peut se tromper dans les deux sens. Si votre texte a été arrêté par erreur, demandez un second regard dans Messages, « Protection des messages ». Un administrateur lit ce texte et votre explication. Si vous aviez raison, le message est remis et n’est pas compté. Après trois textes arrêtés en 30 jours, un administrateur examine la situation. Le logiciel ne limite ni ne suspend jamais un compte.
+
+Nous ne pouvons pas empêcher tout échange de coordonnées. Nous ne lisons jamais les contacts ni les autres informations de votre appareil.
 
 ## Ce qui se passe ensuite
 

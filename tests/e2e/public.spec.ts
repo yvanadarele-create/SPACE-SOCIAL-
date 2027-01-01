@@ -45,6 +45,7 @@ test("signing in, a wrong password and signing out", async ({ browser, contextOp
 });
 test("the discovery assistant answers, says it is software and offers a person", async ({ page }) => {
   await page.goto("/mentors");
+  await page.getByText("Not sure what to search for?").click();
   await page.getByLabel("Describe what you need").fill("I want to open a bakery and need help with my budget, in French");
   await button(page, "Suggest mentors").click();
   await expect(page.getByText("This answer comes from software, not from a person.")).toBeVisible();

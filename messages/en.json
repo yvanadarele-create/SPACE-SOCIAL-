@@ -621,7 +621,8 @@
     "seeker": "Seeker",
     "reference": "Transfer reference",
     "improve": "To make your profile stronger",
-    "roomsNote": "Sessions take place in a private video room on Space Social. You do not need a meeting link."
+    "roomsNote": "Sessions take place in a private video room on Space Social. You do not need a meeting link.",
+    "yourProfile": "Your profile"
   },
   "payout": {
     "requested": "Requested",

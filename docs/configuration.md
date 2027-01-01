@@ -18,7 +18,7 @@ Settings are environment variables. On your computer they come from `.env`, whic
 
 | Name | Meaning |
 | --- | --- |
-| `PLATFORM_FEE_BPS` | Commission in hundredths of a percent. `1500` is 15%. Applies to new bookings |
+| `PLATFORM_FEE_BPS` | Commission in hundredths of a percent. `1500` is 15%. Only the starting value: an administrator changes it on the site under Commission, for new bookings |
 | `MENTOR_REVIEW_REQUIRED` | `true`: an administrator approves each mentor's first publication |
 
 These are in the code: full refund up to 24 hours before (`services/bookings.ts`), 7 days on hold before a payout, 7 days to open a dispute, and how long data is kept (`RETENTION` in `services/privacy.ts`). If you change one, change the legal texts too.
@@ -33,7 +33,9 @@ These are in the code: full refund up to 24 hours before (`services/bookings.ts`
 
 Both were written from the companies' documentation and tested with simulated answers. They have **not** been run against a real account. Before launch, use the company's test keys on staging and try a payment, a failed payment, a refund, and a webhook sent twice.
 
-Payouts to mentors are recorded, not sent: an administrator makes the transfer and enters its reference under Transactions.
+Payouts to mentors are recorded, not sent: an administrator makes the transfer, enters its reference under Transactions, and marks it as paid only after the bank or operator confirmed it. If the transfer was made with Paystack and carries the same reference, its `transfer.success`, `transfer.failed` and `transfer.reversed` webhooks do this by themselves.
+
+Under Transactions, the money book adds up every payment, refund, commission and payout, and lists records that disagree. Compare it with the payment company's own statement each month.
 
 ## Email
 
@@ -45,7 +47,9 @@ Payouts to mentors are recorded, not sent: an administrator makes the transfer a
 
 ## Meetings
 
-`manual` uses the mentor's own link. `jitsi` creates a private room address on `MEETING_BASE_URL` for each session.
+`livekit` is the site's own video room. Only the two people of a confirmed session can enter, from 15 minutes before to 30 minutes after it. Each entry uses a pass that ends after 10 minutes and that is never shown in a page. Set `LIVEKIT_URL` (`wss://...`), `LIVEKIT_API_KEY` and `LIVEKIT_API_SECRET` from a [LiveKit Cloud](https://livekit.io) project or your own LiveKit server. Recording is never started by this site.
+
+`manual` uses the mentor's own link, from a fixed list of meeting services. `jitsi` creates a private room address on `MEETING_BASE_URL` for each session.
 
 ## Assistants
 

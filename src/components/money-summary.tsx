@@ -15,16 +15,14 @@ export function MoneySummary({ balances, currency, counts, action, detail = fals
         const pending = b.pending + b.onHold + b.disputed;
         return (
           <div key={b.currency} className="sheet p-5 sm:p-7" role="group" aria-label={t("in", { currency: b.currency })}>
-            <dl>
               <div className="flex flex-wrap items-end justify-between gap-4">
-                <div><dt className="text-muted">{t("available")}</dt><dd className="wide text-4xl font-semibold tracking-tight sm:text-5xl">{m(b.available)}</dd></div>
+                <dl><dt className="text-muted">{t("available")}</dt><dd className="wide text-4xl font-semibold tracking-tight sm:text-5xl">{m(b.available)}</dd></dl>
                 {action?.(b)}
               </div>
-              <div className="mt-7 grid gap-x-8 gap-y-5 border-t border-line pt-5 sm:grid-cols-4">
+              <dl className="mt-7 grid gap-x-8 gap-y-5 border-t border-line pt-5 sm:grid-cols-4">
                 {([["gross", b.gross], ["fees", b.fees], ["net", b.net], ["pending", pending]] as const).map(([k, v]) => <div key={k}><dt className="text-sm text-muted">{t(k)}</dt><dd className="mt-0.5 text-lg font-semibold">{m(v)}</dd></div>)}
-              </div>
-              {detail && <div className="mt-5 grid gap-x-8 gap-y-3 border-t border-line pt-5 text-sm sm:grid-cols-2">{([["booked", b.pending], ["hold", b.onHold], ["disputed", b.disputed], ["inPayout", b.inPayout], ["paidOut", b.paidOut]] as const).map(([k, v]) => <div key={k} className="flex justify-between gap-4"><dt className="text-muted">{t(k, { days: HOLD_DAYS })}</dt><dd className="font-medium">{m(v)}</dd></div>)}</div>}
-            </dl>
+              </dl>
+              {detail && <dl className="mt-5 grid gap-x-8 gap-y-3 border-t border-line pt-5 text-sm sm:grid-cols-2">{([["booked", b.pending], ["hold", b.onHold], ["disputed", b.disputed], ["inPayout", b.inPayout], ["paidOut", b.paidOut]] as const).map(([k, v]) => <div key={k} className="flex justify-between gap-4"><dt className="text-muted">{t(k, { days: HOLD_DAYS })}</dt><dd className="font-medium">{m(v)}</dd></div>)}</dl>}
           </div>
         );
       })}

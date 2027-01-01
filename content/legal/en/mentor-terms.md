@@ -18,13 +18,13 @@ Sending evidence is optional. An administrator reviews it and answers. Approval 
 
 - Answer requests promptly. A request that is not answered before its start time expires.
 - Be on time, prepared, and present for the whole session.
-- Provide a working meeting link. Only the person who booked can see it.
+- Sessions take place in the video room of Space Social. Where that room is not offered, provide a working meeting link. Only the person who booked can see it.
 - Keep what Seekers tell you confidential.
 - If you must cancel, do it as early as you can. The Seeker is refunded in full. Repeated late cancellations can lead to a restriction.
 
 ## Price, fee and earnings
 
-You set your price. Our service fee is {{fee}} of that price, and you see it for each session. The price and fee of a booking do not change after the request, even if you change your price later.
+You set your price. Our service fee is {{fee}} of that price, and you see it for each session. The price and fee of a booking do not change after the request, even if you change your price or we change our fee later. If a Seeker cancels less than 24 hours before the start, you keep your share.
 
 Your share becomes available 7 days after the session, so that problems can be reported. If a dispute is open, it waits for the decision. If a payment is refunded, no earnings are due for that session.
 

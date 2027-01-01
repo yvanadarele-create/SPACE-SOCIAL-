@@ -22,7 +22,7 @@ Chacun peut proposer un autre horaire. La séance n’est déplacée que si l’
 | --- | --- |
 | L’un ou l’autre, avant le paiement | Rien n’est débité |
 | Le Seeker, 24 heures ou plus avant le début | Remboursement intégral |
-| Le Seeker, moins de 24 heures avant le début | Pas de remboursement |
+| Le Seeker, moins de 24 heures avant le début | Pas de remboursement. Le mentor garde sa part pour le temps réservé |
 | Le mentor, à tout moment avant le début | Remboursement intégral |
 | Space Social, par exemple pour la sécurité | Remboursement intégral |
 

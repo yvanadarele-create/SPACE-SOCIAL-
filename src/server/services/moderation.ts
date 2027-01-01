@@ -105,7 +105,7 @@ export async function decideModeration(admin: Actor, id: string, decision: "conf
   }
   if (row.verdict === "blocked" && (row.appeal || decision === "overturn")) await notify(row.userId, "moderation_updated", {}, "/messages/protection");
 }
-export const moderationOf = (admin: Actor, userId: string) => {
+export const moderationOf = async (admin: Actor, userId: string) => {
   if (!isAdmin(admin)) throw new AppError("forbidden");
   return db.select().from(ev).where(and(eq(ev.userId, userId), or(eq(ev.verdict, "blocked"), eq(ev.status, "confirmed")))).orderBy(desc(ev.createdAt)).limit(10);
 };

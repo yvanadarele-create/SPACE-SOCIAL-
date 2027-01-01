@@ -34,6 +34,8 @@ export async function signUp(page: Page, name: string, as: "Find guidance" | "Sh
 /** Checks accessibility (WCAG 2.2 A and AA rules that software can test) and that nothing runs off the side. */
 export async function healthy(page: Page) {
   await page.waitForLoadState("networkidle");
+  // A confirmation that is still fading in has low contrast for a moment, so wait until short animations have ended.
+  await page.evaluate(() => Promise.allSettled(document.getAnimations().filter((a) => Number(a.effect?.getComputedTiming().endTime) < 2000).map((a) => a.finished)));
   // SHOTS=folder keeps a picture of every page that is checked.
   if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/${page.viewportSize()!.width}${new URL(page.url()).pathname.replace(/[0-9a-f-]{36}/, "id").replaceAll("/", "_")}.png`, fullPage: true });
   const { violations } = await new AxeBuilder({ page: page as never }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
@@ -42,7 +44,7 @@ export async function healthy(page: Page) {
 }
 
 /** Creates an account, fills in a mentor profile and sends it for review. */
-export async function applyAsMentor(mentor: Page, name: string, tag: string) {
+export async function applyAsMentor(mentor: Page, name: string, tag: string, ownLink = true) {
   await signUp(mentor, name, "Share my expertise");
   await mentor.getByLabel(/Mentor Terms/).check();
   await button(mentor, "Start my profile").click();
@@ -54,7 +56,7 @@ export async function applyAsMentor(mentor: Page, name: string, tag: string) {
   await mentor.getByLabel("Skills, separated by commas").fill("Pricing, Cash flow");
   await mentor.getByLabel("English", { exact: true }).check();
   await mentor.getByLabel("Price per session").fill("15000");
-  await mentor.getByLabel("Your meeting link").fill("https://meet.google.com/bakery");
+  if (ownLink) await mentor.getByLabel("Your meeting link").fill("https://meet.google.com/bakery");
   await button(mentor, "Save changes").click();
   await expect(mentor.getByText("Profile saved")).toBeVisible();
   await button(mentor, "Add to profile").first().click();

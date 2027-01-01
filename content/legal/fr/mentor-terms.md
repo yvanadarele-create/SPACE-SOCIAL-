@@ -18,7 +18,7 @@ L’envoi de justificatifs est facultatif. Un administrateur les examine et vous
 
 - Répondez vite aux demandes. Une demande sans réponse expire à l’heure prévue de la séance.
 - Soyez à l’heure, préparé et présent pendant toute la séance.
-- Fournissez un lien de réunion qui fonctionne. Seule la personne qui a réservé peut le voir.
+- Les séances ont lieu dans la salle vidéo de Space Social. Quand cette salle n’est pas proposée, fournissez un lien de réunion qui fonctionne. Seule la personne qui a réservé peut le voir.
 - Gardez confidentiel ce que les Seekers vous disent.
 - Si vous devez annuler, faites-le le plus tôt possible. Le Seeker est intégralement remboursé. Des annulations tardives répétées peuvent entraîner une restriction.
 

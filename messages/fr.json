@@ -621,7 +621,8 @@
     "seeker": "Chercheur",
     "reference": "Référence du virement",
     "improve": "Pour renforcer votre profil",
-    "roomsNote": "Les séances ont lieu dans une salle vidéo privée sur Space Social. Vous n’avez pas besoin de lien de réunion."
+    "roomsNote": "Les séances ont lieu dans une salle vidéo privée sur Space Social. Vous n’avez pas besoin de lien de réunion.",
+    "yourProfile": "Votre profil"
   },
   "payout": {
     "requested": "Demandé",
