@@ -36,8 +36,12 @@ const schema = z.object({
   S3_ACCESS_KEY_ID: opt,
   S3_SECRET_ACCESS_KEY: opt,
 
-  MEETING_PROVIDER: z.enum(["manual", "jitsi"]).default("manual"),
+  MEETING_PROVIDER: z.enum(["manual", "jitsi", "livekit"]).default("manual"),
   MEETING_BASE_URL: z.string().url().default("https://meet.jit.si"),
+
+  LIVEKIT_URL: z.preprocess(blank, z.string().regex(/^wss?:\/\//, "must start with wss://").optional()),
+  LIVEKIT_API_KEY: opt,
+  LIVEKIT_API_SECRET: opt,
 
   AI_PROVIDER: z.enum(["rules", "anthropic", "openai"]).default("rules"),
   AI_MODEL: opt,
@@ -82,6 +86,10 @@ export function env(): Env {
   if (e.EMAIL_PROVIDER === "brevo" && !e.BREVO_API_KEY) problems.push("BREVO_API_KEY is missing");
   if (e.STORAGE_PROVIDER === "s3" && !e.S3_BUCKET) problems.push("S3_BUCKET is missing");
   if (e.AI_PROVIDER !== "rules" && (!e.AI_API_KEY || !e.AI_MODEL)) problems.push("AI_API_KEY and AI_MODEL are required");
+  if (e.MEETING_PROVIDER === "livekit") {
+    if (!e.LIVEKIT_URL || !e.LIVEKIT_API_KEY || !e.LIVEKIT_API_SECRET) problems.push("LiveKit settings are missing");
+    else if (e.APP_ENV === "production" && !e.LIVEKIT_URL.startsWith("wss://")) problems.push("LIVEKIT_URL must use wss:// in production");
+  }
   if (problems.length) throw new Error(`Invalid environment: ${problems.join("; ")}`);
   cached = e;
   return e;

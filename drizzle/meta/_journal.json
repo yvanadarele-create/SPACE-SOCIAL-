@@ -22,6 +22,13 @@
       "when": 1798819227063,
       "tag": "0002_constraints",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1798830610168,
+      "tag": "0003_marketplace",
+      "breakpoints": true
     }
   ]
 }

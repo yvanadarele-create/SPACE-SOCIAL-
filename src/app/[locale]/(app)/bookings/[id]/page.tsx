@@ -10,6 +10,8 @@ import { Note, PageTitle, Rating, Section, Status } from "@/components/ui";
 import { formatDateTime } from "@/lib/format";
 import { formatMoney } from "@/lib/money";
 import { one, type Query } from "@/lib/query";
+import { RoomDoor } from "@/components/room-door";
+import { roomsOnSite } from "@/server/adapters/meeting";
 import { providerFor } from "@/server/adapters/payments";
 import { orNotFound, uuidOr404 } from "@/server/page";
 import { cancellationOutcome, disputeOpen, getBooking } from "@/server/services/bookings";
@@ -33,6 +35,7 @@ export default async function BookingPage({ params, searchParams }: { params: Pr
   const payable = role === "seeker" && ["accepted", "awaiting_payment"].includes(b.status) && b.startsAt.getTime() > now;
   const waiting = returned && b.status === "awaiting_payment" && b.paymentStatus === "pending";
   const slots = live && !b.proposedStartsAt ? (await slotsForMentor(b.mentorId, 28, new Date(), b.id)).map((s) => s.toISOString()) : [];
+  const onSite = roomsOnSite();
   const cancelWord = <ModalCancel>{t("common.cancel")}</ModalCancel>;
   return (
     <>
@@ -75,8 +78,8 @@ export default async function BookingPage({ params, searchParams }: { params: Pr
 
       {["accepted", "awaiting_payment", "confirmed"].includes(b.status) && (
         <Section title={t("booking.meeting")}>
-          {b.meetingUrl && b.status === "confirmed" ? <a href={b.meetingUrl} target="_blank" rel="noopener noreferrer" className="btn btn-primary"><Video aria-hidden className="size-5" />{t("booking.join")}</a> : <p className="text-muted">{t(b.status === "confirmed" ? "booking.noLink" : "booking.linkLater")}</p>}
-          {role === "mentor" && <ActionForm action={setMeetingUrl} hidden={{ id: b.id }} className="mt-5 max-w-xl space-y-3"><Input name="url" type="url" inputMode="url" label={t("booking.setLink")} defaultValue={b.meetingUrl ?? ""} /><Submit className="btn btn-plain">{t("booking.saveLink")}</Submit></ActionForm>}
+          {onSite ? <RoomDoor b={b} tz={actor.timezone} /> : b.meetingUrl && b.status === "confirmed" ? <a href={b.meetingUrl} target="_blank" rel="noopener noreferrer" className="btn btn-primary"><Video aria-hidden className="size-5" />{t("booking.join")}</a> : <p className="text-muted">{t(b.status === "confirmed" ? "booking.noLink" : "booking.linkLater")}</p>}
+          {!onSite && role === "mentor" && <ActionForm action={setMeetingUrl} hidden={{ id: b.id }} className="mt-5 max-w-xl space-y-3"><Input name="url" type="url" inputMode="url" label={t("booking.setLink")} hint={t("booking.setLinkHint")} defaultValue={b.meetingUrl ?? ""} /><Submit className="btn btn-plain">{t("booking.saveLink")}</Submit></ActionForm>}
         </Section>
       )}
       {b.status === "confirmed" && role === "mentor" && b.endsAt.getTime() <= now && (

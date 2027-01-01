@@ -26,6 +26,7 @@
     "@fontsource-variable/mona-sans": "^6.0.2",
     "better-auth": "^1.7.32",
     "drizzle-orm": "^0.45.4",
+    "livekit-client": "^2.26.3",
     "lucide-react": "^1.98.0",
     "luxon": "^3.7.2",
     "next": "16.5.3",

@@ -54,7 +54,7 @@ export async function applyAsMentor(mentor: Page, name: string, tag: string) {
   await mentor.getByLabel("Skills, separated by commas").fill("Pricing, Cash flow");
   await mentor.getByLabel("English", { exact: true }).check();
   await mentor.getByLabel("Price per session").fill("15000");
-  await mentor.getByLabel("Your meeting link").fill("https://meet.example.com/bakery");
+  await mentor.getByLabel("Your meeting link").fill("https://meet.google.com/bakery");
   await button(mentor, "Save changes").click();
   await expect(mentor.getByText("Profile saved")).toBeVisible();
   await button(mentor, "Add to profile").first().click();

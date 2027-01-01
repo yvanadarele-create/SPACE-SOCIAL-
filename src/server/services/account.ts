@@ -4,6 +4,7 @@ import { isTimezone } from "@/lib/time";
 import type { Actor } from "../actor";
 import { AppError } from "../errors";
 import { renameForSearch } from "./mentors";
+import { guardText } from "./moderation";
 
 /** Change this date when the legal texts change. The date is stored with every agreement. */
 export const POLICY_VERSION = "2027-01-01";
@@ -28,6 +29,7 @@ export async function setupAccount(userId: string, locale: string, timezone: str
 }
 export async function updateProfile(actor: Actor, input: { displayName: string; country?: string; timezone: string; locale: string }) {
   if (!isTimezone(input.timezone)) throw new AppError("invalid_input");
+  await guardText(actor, "profile", [input.displayName]);
   await db.update(schema.profiles).set({ ...input, country: input.country ?? null }).where(eq(schema.profiles.userId, actor.id));
   await db.update(schema.users).set({ name: input.displayName }).where(eq(schema.users.id, actor.id));
   if (actor.roles.includes("mentor")) await renameForSearch(actor.id);

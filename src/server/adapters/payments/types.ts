@@ -5,6 +5,7 @@ export type RefundState = { status: "pending" | "succeeded" | "failed"; provider
 export type WebhookEvent =
   | { kind: "payment"; providerRef: string }
   | { kind: "refund"; paymentRef: string; refundRef: string | null; status: RefundState["status"]; failure?: string }
+  | { kind: "payout"; reference: string; status: "paid" | "failed" }
   | { kind: "ignored" };
 
 /**

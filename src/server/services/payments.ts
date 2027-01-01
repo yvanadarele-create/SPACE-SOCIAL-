@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { and, desc, eq, gt, inArray, ne, sql } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
-import { db, schema } from "@/db";
+import { db, schema, type Tx } from "@/db";
 import { env } from "@/lib/env";
 import type { Currency } from "@/lib/money";
 import { DAY } from "@/lib/time";
@@ -12,10 +12,10 @@ import { decrypt } from "../crypto";
 import { AppError } from "../errors";
 import { log } from "../log";
 import { notify, notifyAdmins } from "../notify";
-import { lockBooking, mentorMeetingUrl, moveBooking } from "./bookings";
+import { countCompleted, lockBooking, mentorMeetingUrl, moveBooking } from "./bookings";
+import { recordTransaction, releaseEarnings, syncEarning } from "./earnings";
 
-const b = schema.bookings, p = schema.payments, rf = schema.refunds, po = schema.payouts;
-export const HOLD_DAYS = 7;
+const b = schema.bookings, p = schema.payments, rf = schema.refunds, po = schema.payouts, e = schema.earnings;
 
 /** Opens checkout with the payment company. The amount comes from the booking row, never from the request. */
 export async function startCheckout(actor: Actor, bookingId: string): Promise<string> {
@@ -83,12 +83,14 @@ export async function applyPaymentState(providerId: string, providerRef: string,
     }
     await tx.update(p).set({ status: "succeeded", confirmedAt: new Date() }).where(eq(p.id, pay.id));
     await audit("payment.confirmed", { targetType: "payment", targetId: pay.id, metadata: { provider: providerId }, tx });
+    await recordTransaction(tx, { kind: "payment", sourceId: pay.id, bookingId: booking.id, mentorId: booking.mentorId, amountMinor: pay.amountMinor, commissionMinor: booking.feeMinor, mentorMinor: pay.amountMinor - booking.feeMinor, currency: pay.currency, provider: pay.provider, isTest: pay.isTest });
     if (booking.status === "awaiting_payment") {
       await moveBooking(tx, booking, "confirmed", null, { paymentStatus: "paid", meetingUrl: booking.meetingUrl ?? (await mentorMeetingUrl(tx, booking.mentorId)) });
       return { kind: "confirmed" as const, booking };
     }
     // The money arrived after the booking was cancelled: give it back.
-    await tx.update(b).set({ paymentStatus: "paid" }).where(eq(b.id, booking.id));
+    await tx.update(b).set({ paymentStatus: "refund_pending" }).where(eq(b.id, booking.id));
+    await syncEarning(tx, booking.id);
     return { kind: "late" as const, booking };
   });
   if (result.kind === "confirmed") {
@@ -136,8 +138,11 @@ export async function refundBooking(bookingId: string, reason: string) {
     if (!pay) return null;
     const [live] = await tx.select().from(rf).where(and(eq(rf.paymentId, pay.id), ne(rf.status, "failed")));
     if (live) return null;
+    const [gone] = await tx.select({ s: e.status }).from(e).where(and(eq(e.bookingId, bookingId), inArray(e.status, ["in_payout", "paid"])));
+    if (gone) throw new AppError("already_paid_out");
     const [refund] = await tx.insert(rf).values({ paymentId: pay.id, amountMinor: pay.amountMinor, reason }).returning();
     await tx.update(b).set({ paymentStatus: "refund_pending" }).where(eq(b.id, bookingId));
+    await syncEarning(tx, bookingId);
     await audit("refund.started", { targetType: "booking", targetId: bookingId, tx });
     return { pay, refund };
   });
@@ -162,6 +167,8 @@ export async function applyRefundState(refundId: string, state: RefundState) {
     await tx.update(rf).set({ status: state.status, providerRef: state.providerRef ?? r.providerRef, failure: state.failure ?? null }).where(eq(rf.id, refundId));
     if (state.status === "succeeded") {
       await moveBooking(tx, booking, "refunded", null, { paymentStatus: "refunded" });
+      await countCompleted(tx, booking.mentorId);
+      await recordTransaction(tx, { kind: "refund", sourceId: r.id, bookingId: booking.id, mentorId: booking.mentorId, amountMinor: -r.amountMinor, commissionMinor: -booking.feeMinor, mentorMinor: booking.feeMinor - r.amountMinor, currency: pay.currency, provider: pay.provider, isTest: pay.isTest });
       return { booking, status: "succeeded" as const };
     }
     return { booking, status: state.status };
@@ -181,29 +188,19 @@ export async function retryRefund(admin: Actor, bookingId: string) {
   await refundBooking(bookingId, "retried by an administrator");
 }
 
-/* ---------- Earnings and payouts ---------- */
-
-export type Balance = { currency: string; onHold: number; available: number; inPayout: number; paidOut: number; fees: number; gross: number };
-
-/** Worked out from bookings and payouts each time, so there is no separate balance that could drift. */
-export async function mentorBalances(mentorId: string, tx: Pick<typeof db, "select"> = db): Promise<Balance[]> {
-  const holdUntil = new Date(Date.now() - HOLD_DAYS * DAY);
-  const earned = await tx.select({
-    currency: b.currency,
-    onHold: sql<number>`coalesce(sum(${b.priceMinor} - ${b.feeMinor}) filter (where ${b.completedAt} > ${holdUntil}), 0)::int`,
-    cleared: sql<number>`coalesce(sum(${b.priceMinor} - ${b.feeMinor}) filter (where ${b.completedAt} <= ${holdUntil}), 0)::int`,
-    fees: sql<number>`coalesce(sum(${b.feeMinor}), 0)::int`, gross: sql<number>`coalesce(sum(${b.priceMinor}), 0)::int`,
-  }).from(b).where(and(eq(b.mentorId, mentorId), eq(b.status, "completed"), eq(b.paymentStatus, "paid"))).groupBy(b.currency);
-  const out = await tx.select({
-    currency: po.currency,
-    moving: sql<number>`coalesce(sum(${po.amountMinor}) filter (where ${po.status} in ('requested','processing')), 0)::int`,
-    paid: sql<number>`coalesce(sum(${po.amountMinor}) filter (where ${po.status} = 'paid'), 0)::int`,
-  }).from(po).where(eq(po.mentorId, mentorId)).groupBy(po.currency);
-  return earned.map((e) => {
-    const o = out.find((x) => x.currency === e.currency);
-    return { currency: e.currency, onHold: e.onHold, available: e.cleared - (o?.moving ?? 0) - (o?.paid ?? 0), inPayout: o?.moving ?? 0, paidOut: o?.paid ?? 0, fees: e.fees, gross: e.gross };
-  });
+/** An administrator gives the money back. A confirmed session is cancelled instead, which refunds it too. */
+export async function adminRefund(admin: Actor, bookingId: string, reason: string) {
+  if (!isAdmin(admin)) throw new AppError("forbidden");
+  const [row] = await db.select().from(b).where(eq(b.id, bookingId));
+  if (!row) throw new AppError("not_found");
+  if (row.seekerId === admin.id || row.mentorId === admin.id) throw new AppError("forbidden");
+  if (row.paymentStatus !== "paid" || !["completed", "cancelled"].includes(row.status)) throw new AppError("invalid_transition");
+  await refundBooking(bookingId, `administrator: ${reason}`.slice(0, 200));
+  await db.insert(schema.adminActions).values({ adminId: admin.id, action: "refund.started", targetType: "booking", targetId: bookingId, reason });
+  await notify(row.mentorId, "earning_refunded", {}, `/bookings/${bookingId}`);
 }
+
+/* ---------- Payouts ---------- */
 
 export async function requestPayout(actor: Actor, currency: string) {
   assertRole(actor, "mentor");
@@ -211,29 +208,78 @@ export async function requestPayout(actor: Actor, currency: string) {
   await db.transaction(async (tx) => {
     const [m] = await tx.select().from(schema.mentorProfiles).where(eq(schema.mentorProfiles.userId, actor.id)).for("update");
     if (!m?.payoutDetailsEnc) throw new AppError("payout_details_missing");
-    const bal = (await mentorBalances(actor.id, tx)).find((x) => x.currency === currency);
-    if (!bal || bal.available <= 0) throw new AppError("nothing_to_pay");
-    const [row] = await tx.insert(po).values({ mentorId: actor.id, amountMinor: bal.available, currency }).returning();
+    await releaseEarnings(tx);
+    const ready = await tx.select().from(e).where(and(eq(e.mentorId, actor.id), eq(e.currency, currency), eq(e.status, "available"))).for("update");
+    const amountMinor = ready.reduce((n, r) => n + r.netMinor, 0);
+    if (amountMinor <= 0) throw new AppError("nothing_to_pay");
+    const [row] = await tx.insert(po).values({ mentorId: actor.id, amountMinor, currency }).returning();
+    await tx.update(e).set({ status: "in_payout", payoutId: row.id }).where(inArray(e.bookingId, ready.map((r) => r.bookingId)));
     await audit("payout.requested", { actorId: actor.id, targetType: "payout", targetId: row.id, tx });
   });
   await notifyAdmins(actor.displayName, "/admin/transactions");
 }
 
-/** Space Social sends payouts by hand for now. "Paid" needs the transfer's own reference, so nothing is invented. */
-export async function updatePayout(admin: Actor, id: string, status: "processing" | "paid" | "failed", reference?: string, note?: string) {
+/**
+ * Transfers are sent by hand until a payment company does it for us. "Paid" needs the transfer's own reference and the
+ * administrator's word that the bank or operator confirmed it. A message from the payment company does the same by itself.
+ */
+export async function updatePayout(admin: Actor, id: string, status: "processing" | "paid" | "failed", input: { reference?: string; note?: string; confirmed?: boolean } = {}) {
   if (!isAdmin(admin)) throw new AppError("forbidden");
-  if (status === "paid" && !reference) throw new AppError("reason_required");
+  if (status === "failed" && !input.note?.trim()) throw new AppError("reason_required");
   const row = await db.transaction(async (tx) => {
     const [cur] = await tx.select().from(po).where(eq(po.id, id)).for("update");
     if (!cur) throw new AppError("not_found");
+    if (cur.mentorId === admin.id) throw new AppError("forbidden");
     if (cur.status === "paid" || cur.status === "failed") throw new AppError("invalid_transition");
-    await tx.update(po).set({ status, reference: reference ?? cur.reference, note, processedBy: admin.id, paidAt: status === "paid" ? new Date() : null }).where(eq(po.id, id));
-    await tx.insert(schema.adminActions).values({ adminId: admin.id, action: `payout.${status}`, targetType: "payout", targetId: id, reason: reference ?? note });
+    if (status === "paid" && (!input.confirmed || !(input.reference ?? cur.reference))) throw new AppError("payout_unconfirmed");
+    await settlePayout(tx, cur, status, { reference: input.reference, note: input.note, via: "operator" });
+    await tx.update(po).set({ processedBy: admin.id }).where(eq(po.id, id));
+    await tx.insert(schema.adminActions).values({ adminId: admin.id, action: `payout.${status}`, targetType: "payout", targetId: id, reason: input.reference ?? input.note });
     await audit(`payout.${status}`, { actorId: admin.id, targetType: "payout", targetId: id, tx });
     return cur;
   });
   await notify(row.mentorId, "payout_updated", {}, "/mentor/earnings");
 }
+async function settlePayout(tx: Tx, cur: typeof po.$inferSelect, status: "processing" | "paid" | "failed", o: { reference?: string; note?: string; via: "provider" | "operator"; provider?: string }) {
+  await tx.update(po).set({ status, reference: o.reference ?? cur.reference, note: o.note ?? cur.note, paidAt: status === "paid" ? new Date() : null, confirmedVia: status === "paid" ? o.via : null }).where(eq(po.id, cur.id));
+  if (status === "processing") return;
+  const [t] = await tx.select({ test: sql<boolean>`coalesce(bool_or(${e.isTest}), false)` }).from(e).where(eq(e.payoutId, cur.id));
+  const line = { mentorId: cur.mentorId, commissionMinor: 0, currency: cur.currency, provider: o.provider ?? "operator", isTest: t.test, sourceId: cur.id };
+  if (status === "paid") {
+    await tx.update(e).set({ status: "paid" }).where(eq(e.payoutId, cur.id));
+    await recordTransaction(tx, { ...line, kind: "payout", amountMinor: -cur.amountMinor, mentorMinor: -cur.amountMinor });
+  } else {
+    // The transfer did not arrive, so the money is the mentor's to ask for again.
+    await tx.update(e).set({ status: "available", payoutId: null }).where(eq(e.payoutId, cur.id));
+    if (cur.status === "paid") await recordTransaction(tx, { ...line, kind: "payout_reversal", amountMinor: cur.amountMinor, mentorMinor: cur.amountMinor });
+  }
+}
+/** The payment company says what became of a transfer. Found by the transfer's reference; safe to receive twice. */
+export async function applyPayoutWebhook(provider: string, ev: { reference: string; status: "paid" | "failed" }) {
+  const row = await db.transaction(async (tx) => {
+    const [cur] = await tx.select().from(po).where(eq(po.reference, ev.reference)).for("update");
+    if (!cur || cur.status === ev.status || cur.status === "failed") return null;
+    await settlePayout(tx, cur, ev.status, { via: "provider", provider });
+    await audit(`payout.${ev.status}`, { targetType: "payout", targetId: cur.id, metadata: { provider }, tx });
+    return cur;
+  });
+  if (!row) return;
+  await notify(row.mentorId, "payout_updated", {}, "/mentor/earnings");
+  if (ev.status === "failed") await notifyAdmins("payout", "/admin/transactions");
+}
+
+/* ---------- Messages from payment companies ---------- */
+
+/** True when this exact message was already handled. A message that failed the first time is tried again. */
+export async function beginWebhook(provider: string, digest: string, kind: string) {
+  const w = schema.webhookEvents;
+  const [row] = await db.insert(w).values({ provider, digest, kind }).onConflictDoUpdate({ target: [w.provider, w.digest], set: { attempts: sql`${w.attempts} + 1` } }).returning();
+  return { id: row.id, done: row.status === "done" };
+}
+export const endWebhook = (id: string, ok: boolean) => db.update(schema.webhookEvents).set({ status: ok ? "done" : "failed", processedAt: new Date() }).where(eq(schema.webhookEvents.id, id));
+
+/* ---------- Payout details ---------- */
+
 export async function revealPayoutDetails(admin: Actor, mentorId: string) {
   if (!isAdmin(admin)) throw new AppError("forbidden");
   const [m] = await db.select({ method: schema.mentorProfiles.payoutMethod, enc: schema.mentorProfiles.payoutDetailsEnc }).from(schema.mentorProfiles).where(eq(schema.mentorProfiles.userId, mentorId));
@@ -247,9 +293,9 @@ const names = alias(schema.profiles, "n");
 export const seekerTransactions = (userId: string) =>
   db.select({ p, bookingId: b.id, startsAt: b.startsAt, other: names.displayName, refund: rf.status }).from(p).innerJoin(b, eq(b.id, p.bookingId)).innerJoin(names, eq(names.userId, b.mentorId))
     .leftJoin(rf, and(eq(rf.paymentId, p.id), ne(rf.status, "failed"))).where(eq(b.seekerId, userId)).orderBy(desc(p.createdAt)).limit(200);
-export const mentorTransactions = (userId: string) =>
-  db.select({ b, other: names.displayName, isTest: p.isTest }).from(b).innerJoin(names, eq(names.userId, b.seekerId)).innerJoin(p, and(eq(p.bookingId, b.id), eq(p.status, "succeeded")))
-    .where(eq(b.mentorId, userId)).orderBy(desc(b.startsAt)).limit(200);
+export const mentorEarnings = (userId: string, limit = 100) =>
+  db.select({ e, startsAt: b.startsAt, feeBps: b.feeBps, other: names.displayName }).from(e).innerJoin(b, eq(b.id, e.bookingId)).innerJoin(names, eq(names.userId, b.seekerId))
+    .where(eq(e.mentorId, userId)).orderBy(desc(b.startsAt)).limit(limit);
 export const mentorPayouts = (userId: string) => db.select().from(po).where(eq(po.mentorId, userId)).orderBy(desc(po.createdAt)).limit(100);
 
 export async function runPaymentJobs() {
@@ -259,7 +305,10 @@ export async function runPaymentJobs() {
   for (const r of pending) {
     try { if ((await syncPayment(r.provider, r.ref)) === "confirmed") changed++; } catch (e) { log.error("payment.sync_failed", e, { bookingId: r.bookingId }); }
   }
-  return { checked: pending.length, confirmed: changed };
+  // A refund that was decided but never reached the payment company, for example because the server stopped in between.
+  const owed = await db.select({ id: b.id }).from(b).innerJoin(p, and(eq(p.bookingId, b.id), eq(p.status, "succeeded"))).where(and(eq(b.paymentStatus, "refund_pending"), sql`not exists (select 1 from refunds where payment_id = ${p.id})`)).limit(100);
+  for (const r of owed) await refundBooking(r.id, "finished by the scheduled check");
+  return { checked: pending.length, confirmed: changed, released: await releaseEarnings(), refundsResumed: owed.length };
 }
 export const liveBookingCount = async (userId: string) => {
   const [r] = await db.select({ n: sql<number>`count(*)::int` }).from(b).where(and(sql`(${b.seekerId} = ${userId} or ${b.mentorId} = ${userId})`, inArray(b.status, ["accepted", "awaiting_payment", "confirmed", "disputed"])));

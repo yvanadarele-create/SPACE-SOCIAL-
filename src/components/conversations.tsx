@@ -13,7 +13,7 @@ export function ConversationList({ rows, tz }: { rows: Awaited<ReturnType<typeof
           <Avatar name={c.otherName} fileId={c.otherAvatar} size={44} />
           <div className="min-w-0 flex-1">
             <div className="flex items-baseline justify-between gap-3"><Link href={`/messages/${c.id}`} className={`truncate after:absolute after:inset-0 hover:text-violet ${c.unread ? "font-bold" : "font-semibold"}`}>{c.otherName}</Link><span className="shrink-0 text-sm text-muted">{formatShort(c.lastMessageAt, locale, tz)}</span></div>
-            <p className={`truncate ${c.unread ? "font-medium" : "text-muted"}`}>{c.preview || t("msg.deleted")}</p>
+            <p className={`truncate ${c.unread ? "font-medium" : "text-muted"}`}>{c.preview || t(c.previewFile ? "msg.file" : "msg.deleted")}</p>
           </div>
           {c.unread > 0 && <span className="rounded-full bg-rose px-2 text-sm font-bold text-black"><span aria-hidden>{c.unread}</span><span className="sr-only">{t("nav.unread", { n: c.unread })}</span></span>}
         </li>

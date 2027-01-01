@@ -1,16 +1,19 @@
 import { and, asc, desc, eq, gte, inArray, lt, or, sql } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 import { db, schema, type Tx } from "@/db";
-import { env } from "@/lib/env";
 import { platformFee } from "@/lib/money";
 import { DAY, HOUR } from "@/lib/time";
 import { assertInGoodStanding, assertRole, isAdmin, type Actor } from "../actor";
-import { meetingUrlFor } from "../adapters/meeting";
+import { closeRoom, isMeetingUrl, meetingUrlFor, roomsOnSite } from "../adapters/meeting";
 import { audit } from "../audit";
 import { AppError, pgCode } from "../errors";
+import { log } from "../log";
 import { notify, notifyAdmins } from "../notify";
 import { isBlockedBetween } from "./blocks";
+import { currentCommissionBps } from "./commission";
 import { listed, slotsForMentor } from "./discovery";
+import { syncEarning } from "./earnings";
+import { guardText } from "./moderation";
 import { refundBooking } from "./payments";
 
 const b = schema.bookings;
@@ -28,7 +31,7 @@ const TRANSITIONS: Record<BookingStatus, BookingStatus[]> = {
   accepted: ["awaiting_payment", "cancelled"],
   awaiting_payment: ["confirmed", "cancelled"],
   confirmed: ["completed", "cancelled", "disputed"],
-  completed: ["disputed"],
+  completed: ["disputed", "refunded"],
   disputed: ["completed", "refunded"],
   cancelled: ["refunded"],
   declined: [],
@@ -45,6 +48,7 @@ export async function moveBooking(tx: Tx, row: Booking, to: BookingStatus, actor
   const [next] = await tx.update(b).set({ ...set, status: to }).where(eq(b.id, row.id)).returning();
   await tx.insert(schema.bookingEvents).values({ bookingId: row.id, actorId, event: to });
   await audit(`booking.${to}`, { actorId, targetType: "booking", targetId: row.id, metadata: { from: row.status }, tx });
+  await syncEarning(tx, row.id);
   return next;
 }
 /** A stranger gets "not found", so the answer does not reveal that the booking exists. */
@@ -68,14 +72,17 @@ export async function requestBooking(actor: Actor, input: { mentorId: string; st
   if (open.some((o) => o.mentorId === input.mentorId && o.startsAt.getTime() === input.startsAt.getTime())) throw new AppError("already_pending");
   const slots = await slotsForMentor(input.mentorId, 60);
   if (!slots.some((s) => s.getTime() === input.startsAt.getTime())) throw new AppError("slot_unavailable");
-  // Price, fee and length are copied from the mentor's profile here. Nothing sent by the browser can change them.
+  await guardText(actor, "booking", [input.description]);
+  // Price, commission and length are copied here from our own records. Nothing sent by the browser can change them.
   const row = await db.transaction(async (tx) => {
+    const feeBps = await currentCommissionBps(tx);
     const [row] = await tx.insert(b).values({
       seekerId: actor.id, mentorId: input.mentorId, description: input.description, startsAt: input.startsAt,
       endsAt: new Date(input.startsAt.getTime() + m.p.sessionMinutes * 60_000), durationMinutes: m.p.sessionMinutes,
-      priceMinor: m.p.priceMinor!, feeMinor: platformFee(m.p.priceMinor!, env().PLATFORM_FEE_BPS), currency: m.p.currency,
+      priceMinor: m.p.priceMinor!, feeMinor: platformFee(m.p.priceMinor!, feeBps), feeBps, currency: m.p.currency,
       paymentStatus: m.p.priceMinor === 0 ? "not_required" : "unpaid",
     }).returning();
+    await tx.insert(schema.bookingParticipants).values([{ bookingId: row.id, userId: actor.id, role: "seeker" }, { bookingId: row.id, userId: input.mentorId, role: "mentor" }]);
     await tx.insert(schema.bookingEvents).values({ bookingId: row.id, actorId: actor.id, event: "requested" });
     await audit("booking.requested", { actorId: actor.id, targetType: "booking", targetId: row.id, tx });
     return row;
@@ -87,6 +94,7 @@ export async function requestBooking(actor: Actor, input: { mentorId: string; st
 export async function respondToBooking(actor: Actor, id: string, accept: boolean, reason?: string) {
   assertRole(actor, "mentor");
   if (accept) assertInGoodStanding(actor);
+  await guardText(actor, "booking", [reason]);
   let row: Booking;
   try {
     row = await db.transaction(async (tx) => {
@@ -120,18 +128,22 @@ export function cancellationOutcome(row: Pick<Booking, "status" | "paymentStatus
 
 export async function cancelBooking(actor: Actor, id: string, reason: string) {
   const admin = isAdmin(actor);
+  await guardText(actor, "booking", [reason]);
   const { row, refund } = await db.transaction(async (tx) => {
     const cur = await lockBooking(tx, id);
     const by = cur.seekerId === actor.id ? "seeker" : cur.mentorId === actor.id ? "mentor" : admin ? "admin" : null;
     if (!by) throw new AppError("not_found");
     const o = cancellationOutcome(cur, by);
     if (!o.allowed) throw new AppError("invalid_transition");
-    return { row: await moveBooking(tx, cur, "cancelled", actor.id, { cancelledBy: actor.id, cancelReason: reason, proposedStartsAt: null, proposedBy: null }), refund: o.refund };
+    return { row: await moveBooking(tx, cur, "cancelled", actor.id, { cancelledBy: actor.id, cancelReason: reason, proposedStartsAt: null, proposedBy: null, ...(o.refund ? { paymentStatus: "refund_pending" as const } : {}) }), refund: o.refund };
   });
+  await endCall(id);
   if (refund) await refundBooking(id, `cancelled: ${reason}`.slice(0, 200));
   for (const uid of [row.seekerId, row.mentorId]) if (uid !== actor.id) await notify(uid, "booking_cancelled", { name: actor.displayName }, href(id));
   return { refund };
 }
+
+const endCall = (id: string) => closeRoom(id).catch((e) => log.error("room.close_failed", e, { bookingId: id }));
 
 export async function proposeReschedule(actor: Actor, id: string, startsAt: Date) {
   assertInGoodStanding(actor);
@@ -172,6 +184,8 @@ export async function answerReschedule(actor: Actor, id: string, accept: boolean
 }
 
 export async function setMeetingUrl(actor: Actor, id: string, url: string) {
+  if (roomsOnSite()) throw new AppError("invalid_transition");
+  if (!isMeetingUrl(url)) throw new AppError("meeting_host");
   const row = await db.transaction(async (tx) => {
     const cur = await lockBooking(tx, id);
     if (partyOf(cur, actor) !== "mentor") throw new AppError("forbidden");
@@ -193,7 +207,7 @@ export async function completeBooking(actor: Actor, id: string) {
   });
   await notify(row.seekerId, "booking_completed", { name: actor.displayName }, href(id));
 }
-async function countCompleted(tx: Tx, mentorId: string) {
+export async function countCompleted(tx: Tx, mentorId: string) {
   await tx.update(schema.mentorProfiles).set({
     sessionsCompleted: sql`(select count(*) from ${b} where ${b.mentorId} = ${mentorId} and ${b.status} = 'completed')`,
   }).where(eq(schema.mentorProfiles.userId, mentorId));
@@ -230,6 +244,9 @@ export async function resolveDispute(admin: Actor, disputeId: string, outcome: "
     if (outcome === "release") {
       await moveBooking(tx, cur, "completed", admin.id, { completedAt: cur.completedAt ?? new Date() });
       await countCompleted(tx, cur.mentorId);
+    } else {
+      await tx.update(b).set({ paymentStatus: "refund_pending" }).where(eq(b.id, cur.id));
+      await syncEarning(tx, cur.id);
     }
     return cur;
   });
@@ -257,6 +274,11 @@ export async function listBookings(actor: Actor, as: "seeker" | "mentor", view: 
     : undefined;
   const rows = await withNames().where(and(mine, f)).orderBy(view === "upcoming" || view === "requests" ? asc(b.startsAt) : desc(b.startsAt)).limit(limit);
   return rows.map(redact);
+}
+
+/** Completed sessions of the last 60 days that the seeker has not reviewed. */
+export async function sessionsToReview(actor: Actor, limit: number) {
+  return withNames().where(and(eq(b.seekerId, actor.id), eq(b.status, "completed"), gte(b.completedAt, new Date(Date.now() - 60 * DAY)), sql`not exists (select 1 from reviews where booking_id = ${b.id})`)).orderBy(desc(b.startsAt)).limit(limit);
 }
 
 export async function getBooking(actor: Actor, id: string) {
@@ -290,6 +312,9 @@ export async function runBookingJobs(now = new Date()) {
       out.expired++;
     });
   }
+  // The page leaves the room by itself at closing time. This also ends the call for a page that did not.
+  const calls = roomsOnSite() ? await db.selectDistinct({ id: b.id }).from(b).innerJoin(schema.bookingParticipants, eq(schema.bookingParticipants.bookingId, b.id)).where(and(sql`${schema.bookingParticipants.lastJoinedAt} is not null`, lt(b.endsAt, new Date(now.getTime() - HOUR / 2)), gte(b.endsAt, new Date(now.getTime() - 3 * HOUR)))).limit(200) : [];
+  for (const c of calls) await endCall(c.id);
   const ended = await db.select({ id: b.id }).from(b).where(and(eq(b.status, "confirmed"), lt(b.endsAt, new Date(now.getTime() - DAY)))).limit(500);
   for (const { id } of ended) {
     const row = await db.transaction(async (tx) => {

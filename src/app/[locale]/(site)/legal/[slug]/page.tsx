@@ -1,4 +1,6 @@
 import { readFile } from "node:fs/promises";
+import { formatPercent } from "@/lib/money";
+import { currentCommissionBps } from "@/server/services/commission";
 import path from "node:path";
 import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
@@ -22,7 +24,7 @@ export default async function Legal({ params }: Props) {
   const { slug } = await params;
   if (!isLegal(slug)) notFound();
   const [t, locale, e] = [await getTranslations("legal"), await getLocale(), env()];
-  const fee = new Intl.NumberFormat(locale, { style: "percent", maximumFractionDigits: 2 }).format(e.PLATFORM_FEE_BPS / 10_000);
+  const fee = formatPercent(await currentCommissionBps(), locale);
   const values: Record<string, string> = { operator: e.OPERATOR_NAME ?? t("missingOperator"), address: e.OPERATOR_ADDRESS ?? t("missingAddress"), email: e.CONTACT_EMAIL ?? t("missingEmail"), fee };
   const source = await readFile(path.join(process.cwd(), "content/legal", locale === "fr" ? "fr" : "en", `${slug}.md`), "utf8");
   const text = source.replace(/\{\{(\w+)\}\}/g, (_, k: string) => values[k] ?? "");

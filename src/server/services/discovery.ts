@@ -1,7 +1,8 @@
 import { and, arrayOverlaps, asc, count, desc, eq, exists, gte, inArray, isNotNull, like, lte, or, sql, type SQL } from "drizzle-orm";
+import { DateTime } from "luxon";
 import { db, schema } from "@/db";
 import { slugify, terms } from "@/lib/text";
-import { freeSlots } from "@/lib/time";
+import { DAY, freeSlots } from "@/lib/time";
 import type { Actor } from "../actor";
 
 const mp = schema.mentorProfiles, pr = schema.profiles, u = schema.users;
@@ -30,9 +31,10 @@ async function decorate(rows: Awaited<ReturnType<typeof base>>): Promise<MentorC
 
 export type SearchInput = {
   q?: string; category?: string; skill?: string; language?: string; currency?: string; maxPriceMinor?: number; minYears?: number;
-  verified?: boolean; minRating?: number; weekday?: number; sort?: "relevance" | "price" | "rating" | "newest"; page?: number;
+  verified?: boolean; minRating?: number; /** Has a free time on this day of the week, within four weeks. */ weekday?: number; /** Has a free time within this many days. */ withinDays?: number; sort?: "relevance" | "price" | "rating" | "newest"; page?: number;
 };
 export const PAGE_SIZE = 12;
+const MAX_CHECKED = 1000;
 
 const matchesAny = (words: string[]) => words.map((w) => like(mp.searchText, `%${w}%`));
 const hits = (words: string[]) => sql<number>`(${sql.join(words.map((w) => sql`(case when ${mp.searchText} like ${`%${w}%`} then 1 else 0 end)`), sql` + `)})`;
@@ -67,6 +69,14 @@ export async function searchMentors(input: SearchInput) {
     : [...(words.length ? [desc(hits(words))] : []), sql`${mp.verifiedAt} is null`, desc(mp.ratingAvg100), desc(mp.ratingCount)];
   const page = Math.max(1, input.page ?? 1);
   const cond = and(...where);
+  if (input.withinDays || input.weekday) {
+    // Free times depend on each mentor's time zone, notice and planned sessions, so they are worked out here and not in the query.
+    const all = await base().where(cond).orderBy(...order, asc(mp.userId)).limit(MAX_CHECKED);
+    const now = new Date(), days = input.withinDays ?? 28, until = now.getTime() + days * DAY;
+    const free = await slotsForMentors(all.map((r) => r.id), days + 1, now);
+    const fit = all.filter((r) => { const f = free.get(r.id); return f?.slots.some((s) => s.getTime() <= until && (!input.weekday || DateTime.fromJSDate(s, { zone: f.tz }).weekday === input.weekday)); });
+    return { mentors: await decorate(fit.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE)), total: fit.length, page, pages: Math.max(1, Math.ceil(fit.length / PAGE_SIZE)) };
+  }
   const [rows, [{ total }]] = await Promise.all([
     base().where(cond).orderBy(...order, asc(mp.userId)).limit(PAGE_SIZE).offset((page - 1) * PAGE_SIZE),
     db.select({ total: count() }).from(mp).innerJoin(u, eq(u.id, mp.userId)).where(cond),
@@ -142,16 +152,23 @@ export type PublicMentor = NonNullable<Awaited<ReturnType<typeof getPublicMentor
 
 export const LIVE = ["accepted", "awaiting_payment", "confirmed"] as const;
 
-export async function slotsForMentor(mentorId: string, days = 28, now = new Date(), ignoreBookingId?: string) {
-  const [m] = await db.select({ tz: pr.timezone, dur: mp.sessionMinutes, notice: mp.minNoticeHours }).from(mp).innerJoin(pr, eq(pr.userId, mp.userId)).where(eq(mp.userId, mentorId));
-  if (!m) return [];
-  const [windows, off, busy] = await Promise.all([
-    db.select().from(schema.availability).where(eq(schema.availability.mentorId, mentorId)),
-    db.select({ day: schema.availabilityExceptions.day }).from(schema.availabilityExceptions).where(eq(schema.availabilityExceptions.mentorId, mentorId)),
-    db.select({ id: schema.bookings.id, startsAt: schema.bookings.startsAt, endsAt: schema.bookings.endsAt }).from(schema.bookings).where(and(eq(schema.bookings.mentorId, mentorId), inArray(schema.bookings.status, [...LIVE]), gte(schema.bookings.endsAt, now))),
+/** Free start times of several mentors at once, from their hours, days off and sessions already planned. */
+export async function slotsForMentors(mentorIds: string[], days = 28, now = new Date(), ignoreBookingId?: string): Promise<Map<string, { tz: string; slots: Date[] }>> {
+  const out = new Map<string, { tz: string; slots: Date[] }>();
+  if (!mentorIds.length) return out;
+  const a = schema.availability, x = schema.availabilityExceptions, b = schema.bookings;
+  const [who, windows, off, busy] = await Promise.all([
+    db.select({ id: mp.userId, tz: pr.timezone, dur: mp.sessionMinutes, notice: mp.minNoticeHours }).from(mp).innerJoin(pr, eq(pr.userId, mp.userId)).where(inArray(mp.userId, mentorIds)),
+    db.select().from(a).where(inArray(a.mentorId, mentorIds)),
+    db.select({ m: x.mentorId, day: x.day }).from(x).where(inArray(x.mentorId, mentorIds)),
+    db.select({ m: b.mentorId, id: b.id, startsAt: b.startsAt, endsAt: b.endsAt }).from(b).where(and(inArray(b.mentorId, mentorIds), inArray(b.status, [...LIVE]), gte(b.endsAt, now))),
   ]);
-  return freeSlots({ windows, daysOff: off.map((o) => o.day), busy: busy.filter((b) => b.id !== ignoreBookingId), timezone: m.tz, durationMinutes: m.dur, minNoticeHours: m.notice, now, days });
+  const by = <T,>(rows: T[], key: (r: T) => string) => { const g = new Map<string, T[]>(); for (const r of rows) g.set(key(r), [...(g.get(key(r)) ?? []), r]); return (id: string) => g.get(id) ?? []; };
+  const w = by(windows, (r) => r.mentorId), o = by(off, (r) => r.m), t = by(busy.filter((r) => r.id !== ignoreBookingId), (r) => r.m);
+  for (const m of who) out.set(m.id, { tz: m.tz, slots: freeSlots({ windows: w(m.id), daysOff: o(m.id).map((d) => d.day), busy: t(m.id), timezone: m.tz, durationMinutes: m.dur, minNoticeHours: m.notice, now, days }) });
+  return out;
 }
+export const slotsForMentor = async (mentorId: string, days = 28, now = new Date(), ignoreBookingId?: string) => (await slotsForMentors([mentorId], days, now, ignoreBookingId)).get(mentorId)?.slots ?? [];
 
 export async function toggleSaved(actor: Actor, mentorId: string) {
   const t = schema.savedMentors;

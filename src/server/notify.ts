@@ -4,17 +4,19 @@ import { db, schema } from "@/db";
 import { env } from "@/lib/env";
 import { loadMessages, normalizeLocale } from "@/i18n/messages";
 import { sendEmail } from "./adapters/email";
+import { publish } from "./live";
 
 export type NotificationType =
   | "booking_requested" | "booking_accepted" | "booking_declined" | "booking_confirmed" | "booking_cancelled" | "booking_completed"
   | "booking_reminder" | "reschedule_proposed" | "reschedule_accepted" | "reschedule_declined" | "meeting_updated"
   | "payment_failed" | "refund_succeeded" | "dispute_opened" | "dispute_resolved"
   | "message_received" | "review_received" | "application_approved" | "application_rejected"
-  | "verification_approved" | "verification_rejected" | "payout_updated" | "account_status" | "privacy_updated" | "support_reply" | "admin_attention";
+  | "verification_approved" | "verification_rejected" | "payout_updated" | "account_status" | "privacy_updated" | "support_reply" | "moderation_updated" | "earning_refunded" | "admin_attention";
 
 /** Creates the in-app notification, then an email in the person's own language if they allow it. Never includes message text. */
 export async function notify(userId: string, type: NotificationType, params: Record<string, string> = {}, href?: string) {
   await db.insert(schema.notifications).values({ userId, type, params, href });
+  await publish([userId]);
   const [r] = await db.select({ email: schema.users.email, status: schema.users.status, p: schema.profiles }).from(schema.users)
     .innerJoin(schema.profiles, eq(schema.profiles.userId, schema.users.id)).where(eq(schema.users.id, userId));
   if (!r || r.status === "deleted") return;

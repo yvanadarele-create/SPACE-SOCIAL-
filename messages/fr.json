@@ -116,7 +116,7 @@
   },
   "search": {
     "title": "Trouver un mentor",
-    "lead": "Cherchez selon votre besoin ou décrivez votre situation.",
+    "lead": "Cherchez par sujet, langue, prix ou créneau libre.",
     "q": "Sujet, compétence ou nom",
     "go": "Rechercher",
     "filters": "Filtres",
@@ -128,7 +128,7 @@
     "currency": "Devise",
     "maxPrice": "Prix maximum par séance",
     "priceHint": "Choisissez une devise pour filtrer par prix.",
-    "weekday": "Disponible le",
+    "weekday": "Libre le",
     "years": "Années d’expérience, au moins",
     "rating": "Note, au moins",
     "verified": "Mentors vérifiés seulement",
@@ -140,7 +140,10 @@
     "count": "{n, plural, =0 {Aucun mentor trouvé} one {# mentor} other {# mentors}}",
     "empty": "Aucun mentor ne correspond encore à tous ces critères",
     "emptyBody": "Retirez un filtre ou essayez un mot plus large.",
-    "orderNote": "Le tri par pertinence montre d’abord les profils contenant le plus de vos mots, puis les mentors vérifiés, puis les mieux notés. Personne ne peut payer pour être mieux placé."
+    "orderNote": "Le tri par pertinence montre d’abord les profils contenant le plus de vos mots, puis les mentors vérifiés, puis les mieux notés. Personne ne peut payer pour être mieux placé.",
+    "describe": "Vous ne savez pas quoi chercher ? Décrivez votre situation",
+    "soon": "Un créneau libre d’ici",
+    "within": "{n} jours"
   },
   "mentor": {
     "verified": "Vérifié",
@@ -478,7 +481,9 @@
     "amount": "Montant",
     "status": "Statut",
     "refundState": "Remboursement",
-    "testMark": "test"
+    "testMark": "test",
+    "next": "Votre prochaine séance",
+    "openSession": "Détails de la séance"
   },
   "mentorApp": {
     "completion": "Votre profil est complet à {n} %",
@@ -538,7 +543,7 @@
     "duration": "Durée de la séance",
     "notice": "Préavis minimum, en heures",
     "meeting": "Votre lien de réunion",
-    "meetingHint": "Un lien Google Meet, Zoom ou équivalent. Seules les personnes ayant une séance confirmée le voient.",
+    "meetingHint": "Un lien Google Meet, Zoom, Teams, Whereby, Webex ou Jitsi. Seules les personnes ayant une séance confirmée le voient.",
     "photo": "Photo",
     "photoHint": "JPG, PNG ou WebP, 5 Mo maximum. Visible sur votre profil.",
     "uploadPhoto": "Envoyer la photo",
@@ -611,11 +616,12 @@
     "payouts": "Versements",
     "noPayouts": "Aucun versement demandé.",
     "price2": "Prix",
-    "fee": "Frais",
+    "fee": "Commission",
     "net": "Vous recevez",
     "seeker": "Chercheur",
     "reference": "Référence du virement",
-    "improve": "Pour renforcer votre profil"
+    "improve": "Pour renforcer votre profil",
+    "roomsNote": "Les séances ont lieu dans une salle vidéo privée sur Space Social. Vous n’avez pas besoin de lien de réunion."
   },
   "payout": {
     "requested": "Demandé",
@@ -673,7 +679,7 @@
     "cancel": "Annuler la séance",
     "cancelTitle": "Annuler cette séance ?",
     "cancelRefund": "Le chercheur sera intégralement remboursé : {amount}.",
-    "cancelNoRefund": "La séance commence dans moins de 24 heures : il n’y a pas de remboursement automatique.",
+    "cancelNoRefund": "La séance commence dans moins de 24 heures : il n’y a pas de remboursement. Le mentor garde sa part pour le temps réservé.",
     "cancelUnpaid": "Rien n’a été payé, donc rien ne sera débité.",
     "cancelReason": "Motif, visible par l’autre personne",
     "keep": "Garder la séance",
@@ -732,7 +738,8 @@
     "testTitle": "Paiement de test",
     "testBody": "Cette page remplace une société de paiement pendant le développement. Aucun argent n’est en jeu.",
     "testOk": "Simuler un paiement réussi",
-    "testFail": "Simuler un paiement échoué"
+    "testFail": "Simuler un paiement échoué",
+    "setLinkHint": "Google Meet, Zoom, Teams, Whereby, Webex ou Jitsi"
   },
   "msg": {
     "title": "Messages",
@@ -745,9 +752,22 @@
     "you": "Vous",
     "blocked": "Vous ne pouvez plus vous écrire, car l’un de vous a bloqué l’autre.",
     "back": "Toutes les conversations",
-    "safety": "Gardez paiements et accords sur Space Social. Nous pourrons ainsi vous aider en cas de problème.",
+    "safety": "Les messages sont vérifiés automatiquement : numéros, adresses et paiements faits ailleurs.",
     "deleted": "Message supprimé",
-    "reportMessage": "Signaler ce message"
+    "reportMessage": "Signaler ce message",
+    "attach": "Joindre un fichier",
+    "attachRemove": "Retirer le fichier",
+    "attachHint": "PDF ou image, 5 Mo maximum",
+    "document": "Document (PDF)",
+    "picture": "Image",
+    "file": "Fichier",
+    "openFile": "Ouvrir le fichier dans un nouvel onglet",
+    "state": {
+      "sent": "Envoyé",
+      "delivered": "Reçu",
+      "read": "Lu"
+    },
+    "safetyMore": "Comment cela vous protège"
   },
   "safety": {
     "report": "Signaler",
@@ -951,7 +971,7 @@
     "markPaid": "Versé",
     "markFailed": "Échoué",
     "reference": "Référence du virement, obligatoire pour Versé",
-    "note": "Note",
+    "note": "Note, obligatoire pour Échoué",
     "update": "Mettre à jour",
     "newCategory": "Nouvelle catégorie",
     "nameEn": "Nom en anglais",
@@ -978,7 +998,71 @@
     "who": "Qui",
     "target": "Concerne",
     "system": "Système",
-    "eventFilter": "L’événement commence par"
+    "eventFilter": "L’événement commence par",
+    "moderation": "Protection des messages",
+    "commission": "Commission",
+    "mod": {
+      "lead": "Textes arrêtés ou signalés par la vérification automatique. À partir de {n} textes arrêtés en {days} jours, une personne doit décider. Rien n’est suspendu automatiquement.",
+      "view": {
+        "appeals": "Relectures",
+        "stopped": "Arrêtés",
+        "flagged": "Transmis, à vérifier",
+        "done": "Décidés"
+      },
+      "verdict": {
+        "blocked": "Non transmis",
+        "flagged": "Transmis"
+      },
+      "recent": "{n} arrêtés en {days} jours",
+      "appeal": "Explication de la personne",
+      "note": "Note",
+      "noteAppeal": "Réponse à la personne, obligatoire si vous maintenez la décision",
+      "confirm": "Contraire aux règles",
+      "overturn": "C’était correct",
+      "deliverNote": "« C’était correct » transmet le message maintenant et le retire du décompte.",
+      "countNote": "Pour restreindre ou suspendre quelqu’un, ouvrez son compte.",
+      "decided": {
+        "confirmed": "Contraire aux règles",
+        "overturned": "Était correct"
+      },
+      "none": "Rien à examiner ici"
+    },
+    "fee": {
+      "now": "Commission sur les nouvelles réservations",
+      "body": "Chaque réservation garde le taux du jour où elle a été demandée. Un changement ne touche jamais les réservations existantes.",
+      "new": "Nouveau taux, en pour cent",
+      "hint": "De 0 à {max}",
+      "save": "Changer la commission",
+      "history": "Changements précédents",
+      "reason": "Motif",
+      "noHistory": "Jamais modifiée. La valeur de départ du serveur s’applique."
+    },
+    "payoutConfirmed": "La banque ou l’opérateur a confirmé l’arrivée de ce virement (obligatoire pour Payé)",
+    "refundNow": "Rembourser",
+    "refundTitle": "Rembourser {amount} au Seeker ?",
+    "refundBody": "Le prestataire de paiement reçoit l’ordre de rendre la somme entière. Le gain du mentor pour cette séance est retiré. C’est irréversible.",
+    "book": {
+      "title": "Livre de comptes",
+      "received": "Encaissé",
+      "refunded": "Remboursé",
+      "commission": "Commission",
+      "owed": "Dû aux mentors",
+      "paidOut": "Versé aux mentors",
+      "empty": "Aucun mouvement d’argent pour le moment.",
+      "ok": "Tous les enregistrements concordent.",
+      "note": "Ces contrôles comparent nos propres enregistrements. Comparez aussi les totaux avec le relevé du prestataire de paiement.",
+      "check": {
+        "needsReview": "Paiement d’un montant différent, ou payé deux fois. À vérifier avec le prestataire",
+        "paidWithoutPayment": "Réservation marquée payée sans paiement confirmé",
+        "paymentNotBooked": "Paiement confirmé absent du livre",
+        "earningDiffers": "Paiement et gain du mentor différents",
+        "refundStuck": "Remboursement en attente depuis plus de deux jours",
+        "refundNotBooked": "Remboursement absent du livre",
+        "payoutDiffers": "Versement et séances ne concordent pas",
+        "paymentOld": "Paiement sans réponse depuis plus d’un jour",
+        "webhookFailed": "Message du prestataire de paiement non traité"
+      }
+    }
   },
   "errorPage": {
     "notFound": "Cette page n’existe pas",
@@ -1033,7 +1117,9 @@
     "account_status": "Le statut de votre compte a changé",
     "privacy_updated": "Votre demande de confidentialité a été mise à jour",
     "support_reply": "Nous avons répondu à votre demande d’aide",
-    "admin_attention": "Une action d’administrateur est attendue : {topic}"
+    "admin_attention": "Une action d’administrateur est attendue : {topic}",
+    "moderation_updated": "Un administrateur a relu votre texte arrêté",
+    "earning_refunded": "Une séance a été remboursée au Seeker"
   },
   "email": {
     "hello": "Bonjour {name},",
@@ -1082,7 +1168,14 @@
     "dispute_window_closed": "Un litige peut être ouvert du début d’une séance payée jusqu’à 7 jours après.",
     "too_early": "Possible seulement après la fin de la séance.",
     "in_use": "Une catégorie porte déjà ce nom.",
-    "unexpected": "Un problème est survenu de notre côté. Réessayez."
+    "unexpected": "Un problème est survenu de notre côté. Réessayez.",
+    "nothing_changed": "C’est déjà la valeur actuelle.",
+    "already_paid_out": "La part du mentor est déjà dans un versement : elle ne peut plus être remboursée ici.",
+    "payout_unconfirmed": "Un versement n’est marqué comme payé qu’avec sa référence et votre confirmation qu’il est bien arrivé.",
+    "contact_sharing": "Ce texte n’a pas été envoyé. Les numéros, les adresses, les liens vers d’autres applications et les paiements ailleurs ne sont pas autorisés ici. Retirez-les et réessayez. Si c’est une erreur, demandez une relecture dans Protection des messages.",
+    "attachments_closed": "Vous pourrez vous envoyer des fichiers une fois une séance acceptée.",
+    "room_closed": "La salle n’est ouverte qu’autour de l’heure d’une séance confirmée.",
+    "meeting_host": "Utilisez un lien Google Meet, Zoom, Teams, Whereby, Webex ou Jitsi."
   },
   "field": {
     "required": "Ce champ est obligatoire.",
@@ -1097,7 +1190,8 @@
     "invalid": "Cette valeur n’est pas valide.",
     "yearOrder": "L’année de fin ne peut pas précéder l’année de début.",
     "fileOrLink": "Ajoutez un document ou un lien.",
-    "payoutReference": "Saisissez la référence du virement."
+    "payoutReference": "Saisissez la référence du virement.",
+    "payoutConfirmed": "Confirmez que le virement est bien arrivé."
   },
   "done": {
     "saved": "Modifications enregistrées",
@@ -1137,6 +1231,112 @@
     "reviewSent": "Avis publié",
     "ticketSent": "Message envoyé",
     "decisionSaved": "Décision enregistrée",
-    "replySent": "Réponse envoyée"
+    "replySent": "Réponse envoyée",
+    "messageNoted": "Envoyé. Merci de garder les coordonnées et les paiements sur Space Social.",
+    "appealSent": "Envoyé à un administrateur",
+    "refundStarted": "Remboursement transmis au prestataire de paiement",
+    "commissionSaved": "Nouvelle commission enregistrée"
+  },
+  "money": {
+    "in": "Argent en {currency}",
+    "available": "Solde disponible",
+    "gross": "Revenu total",
+    "fees": "Commission de la plateforme",
+    "net": "Gains nets",
+    "pending": "Gains en attente",
+    "booked": "Payé, séance à venir",
+    "hold": "En attente, {days} jours après la séance",
+    "disputed": "Bloqué pendant un litige",
+    "inPayout": "Versement en cours",
+    "paidOut": "Déjà versé",
+    "completed": "Séances terminées",
+    "upcoming": "Séances à venir",
+    "addDetails": "Ajouter mes coordonnées de versement",
+    "from": "Disponible le {date}",
+    "state": {
+      "pending": "Séance à venir",
+      "eligible": "Délai d’attente",
+      "available": "Disponible",
+      "in_payout": "Versement en cours",
+      "paid": "Versé",
+      "disputed": "En litige",
+      "refunding": "Remboursement en cours",
+      "refunded": "Remboursé"
+    }
+  },
+  "guard": {
+    "title": "Protection des messages",
+    "lead": "Les accords et les paiements restent sur Space Social. C’est ce qui permet les remboursements, les litiges et les avis, pour vous deux.",
+    "rules": "Ce qui est vérifié",
+    "rule": {
+      "numbers": "Les numéros de téléphone, les adresses email et les demandes pour les obtenir ne sont pas transmis.",
+      "links": "Les liens et les invitations vers d’autres messageries ne sont pas transmis.",
+      "money": "Les propositions de paiement en dehors de Space Social ne sont pas transmises.",
+      "limits": "La vérification est automatique : elle peut se tromper dans les deux sens. Un administrateur peut relire, et elle ne ferme jamais un compte à elle seule."
+    },
+    "repeated": "{n} de vos textes ont été arrêtés ces {days} derniers jours. Un administrateur va les examiner. Si l’un d’eux a été arrêté par erreur, demandez une relecture ci-dessous.",
+    "mine": "Vos textes arrêtés",
+    "none": "Aucun de vos textes n’a été arrêté.",
+    "place": {
+      "message": "Message",
+      "booking": "Demande ou motif de séance",
+      "profile": "Profil",
+      "review": "Avis"
+    },
+    "state": {
+      "open": "Non transmis",
+      "appealed": "Relecture demandée",
+      "confirmed": "Décision maintenue",
+      "overturned": "Validé"
+    },
+    "why": "Détecté : {reasons}",
+    "signal": {
+      "phone": "numéro de téléphone",
+      "email": "adresse email",
+      "link": "lien vers une autre application",
+      "handle": "nom de compte",
+      "invitation": "invitation à échanger ailleurs",
+      "outside_payment": "paiement hors de Space Social",
+      "outside_meeting": "lien de réunion externe"
+    },
+    "yourAppeal": "Vous avez écrit",
+    "answer": "Réponse de l’administrateur",
+    "appeal": "C’est une erreur",
+    "appealTitle": "Demander une relecture",
+    "appealBody": "Un administrateur lit le texte et votre explication. Si tout va bien, le message est transmis et n’est plus compté.",
+    "appealLabel": "Pourquoi ce texte était-il correct ?",
+    "appealSend": "Envoyer"
+  },
+  "room": {
+    "title": "Séance avec {name}",
+    "enter": "Entrer dans la salle",
+    "join": "Rejoindre la séance",
+    "joining": "Connexion…",
+    "withCamera": "Entrer avec ma caméra allumée",
+    "private": "Vous seuls, tous les deux, pouvez entrer. Space Social n’enregistre pas les séances.",
+    "opensAt": "La salle ouvre 15 minutes avant la séance : {date}.",
+    "over": "La salle de cette séance est fermée.",
+    "notConfirmed": "La salle ouvre une fois la séance confirmée.",
+    "back": "Retour à la page de la séance",
+    "failed": "La connexion à la salle a échoué. Vérifiez votre connexion internet et réessayez.",
+    "leftTitle": "Vous avez quitté la salle",
+    "leftBody": "Vous pouvez revenir jusqu’à la fermeture de la salle.",
+    "rejoin": "Revenir",
+    "waiting": "En attente de {name}",
+    "cameraOff": "Caméra éteinte",
+    "screen": "Écran partagé",
+    "reconnecting": "Reconnexion…",
+    "theirMicOff": "Le micro de {name} est coupé",
+    "startSound": "Activer le son",
+    "micOn": "Activer le micro",
+    "micOff": "Couper le micro",
+    "cameraStart": "Allumer la caméra",
+    "cameraStop": "Éteindre la caméra",
+    "screenStart": "Partager mon écran",
+    "screenStop": "Arrêter le partage d’écran",
+    "leave": "Quitter",
+    "noMic": "Votre micro n’a pas pu être utilisé. Autorisez-le dans les réglages du navigateur, puis réessayez.",
+    "noCamera": "Votre caméra n’a pas pu être utilisée. Vous pouvez continuer avec le son seul.",
+    "noScreen": "Votre écran n’a pas été partagé."
   }
 }

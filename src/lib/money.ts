@@ -19,3 +19,4 @@ export function formatMoney(minor: number, currency: string, locale: string): st
   }).format(toMajor(minor, currency));
 }
 export const platformFee = (priceMinor: number, bps: number) => Math.round((priceMinor * bps) / 10_000);
+export const formatPercent = (bps: number, locale: string) => new Intl.NumberFormat(locale, { style: "percent", maximumFractionDigits: 2 }).format(bps / 10_000);

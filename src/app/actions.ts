@@ -20,12 +20,15 @@ import * as account from "@/server/services/account";
 import * as admin from "@/server/services/admin";
 import * as blocks from "@/server/services/blocks";
 import * as bookings from "@/server/services/bookings";
+import * as commission from "@/server/services/commission";
 import * as discovery from "@/server/services/discovery";
 import * as files from "@/server/services/files";
 import * as mentors from "@/server/services/mentors";
 import * as messaging from "@/server/services/messaging";
+import * as moderation from "@/server/services/moderation";
 import * as payments from "@/server/services/payments";
 import * as privacy from "@/server/services/privacy";
+import * as room from "@/server/services/room";
 import * as trust from "@/server/services/trust";
 
 const id = z.uuid();
@@ -335,6 +338,7 @@ export const setMeetingUrl = action("meeting", z.object({ id, url: httpsUrl }), 
   refresh();
   return { message: "saved" };
 });
+export const enterRoom = action("room", z.object({ id }), async (d, actor) => ({ data: await room.enterRoom(actor, d.id) }), { limit: [30, 10 * MIN] });
 export const completeBooking = action("complete", z.object({ id }), async (d, actor) => {
   await bookings.completeBooking(actor, d.id);
   refresh();
@@ -354,10 +358,16 @@ export const simulatePayment = action("test-pay", z.object({ reference: id, outc
 /* ---------- Messages, reviews, safety, support ---------- */
 
 export const startConversation = action("conversation", z.object({ userId: id }), async (d, actor) => ({ to: `/messages/${await messaging.openConversation(actor, d.userId)}` }), { limit: [20, HOUR] });
-export const sendMessage = action("message", z.object({ conversationId: id, body: text(1, 4000) }), async (d, actor) => {
-  await messaging.sendMessage(actor, d.conversationId, d.body);
+export const sendMessage = action("message", z.object({ conversationId: id, body: maybe(4000), file: upload.optional() }).refine((d) => d.body || d.file, { path: ["body"], params: { key: "required" } }), async (d, actor) => {
+  const m = await messaging.sendMessage(actor, d.conversationId, d.body ?? "", d.file);
   refresh();
+  return m.flagged ? { message: "messageNoted" } : undefined;
 }, { limit: [30, MIN] });
+export const appealModeration = action("appeal", z.object({ id, text: text(10, 1000) }), async (d, actor) => {
+  await moderation.appealModeration(actor, d.id, d.text);
+  refresh();
+  return { message: "appealSent" };
+}, { limit: [10, HOUR] });
 export const blockUser = action("block", z.object({ userId: id }), async (d, actor) => {
   await blocks.blockUser(actor, d.userId);
   refresh();
@@ -419,9 +429,10 @@ export const adminDispute = action("admin", z.object({ id, decision: z.enum(["re
   refresh();
   return { message: "decisionSaved" };
 });
-export const adminPayout = action("admin", z.object({ id, status: z.enum(["processing", "paid", "failed"]), reference: maybe(120), note: maybe(500) })
-  .refine((d) => d.status !== "paid" || d.reference, { path: ["reference"], params: { key: "payoutReference" } }), async (d, actor) => {
-  await payments.updatePayout(actor, d.id, d.status, d.reference, d.note);
+export const adminPayout = action("admin", z.object({ id, status: z.enum(["processing", "paid", "failed"]), reference: maybe(120), note: maybe(500), confirmed: flag })
+  .refine((d) => d.status !== "paid" || d.reference, { path: ["reference"], params: { key: "payoutReference" } })
+  .refine((d) => d.status !== "paid" || d.confirmed, { path: ["confirmed"], params: { key: "payoutConfirmed" } }).refine((d) => d.status !== "failed" || d.note, { path: ["note"], params: { key: "required" } }), async (d, actor) => {
+  await payments.updatePayout(actor, d.id, d.status, { reference: d.reference, note: d.note, confirmed: d.confirmed });
   refresh();
   return { message: "saved" };
 });
@@ -430,6 +441,22 @@ export const adminRetryRefund = action("admin", z.object({ bookingId: id }), asy
   await payments.retryRefund(actor, d.bookingId);
   refresh();
   return { message: "saved" };
+});
+export const adminRefund = action("admin", z.object({ bookingId: id, reason: text(10, 200) }), async (d, actor) => {
+  await payments.adminRefund(actor, d.bookingId, d.reason);
+  refresh();
+  return { message: "refundStarted" };
+});
+export const adminCommission = action("admin-commission", z.object({ percent: z.coerce.number().min(0).max(commission.MAX_BPS / 100), reason, password: text(1, 128) }), async (d, actor) => {
+  await checkPassword(d.password);
+  await commission.setCommission(actor, Math.round(d.percent * 100), d.reason);
+  refresh();
+  return { message: "commissionSaved" };
+}, { limit: [8, HOUR] });
+export const adminModeration = action("admin", z.object({ id, decision: z.enum(["confirm", "overturn"]), note: maybe(1000) }), async (d, actor) => {
+  await moderation.decideModeration(actor, d.id, d.decision, d.note);
+  refresh();
+  return { message: "decisionSaved" };
 });
 export const adminCategory = action("admin", z.object({
   id: id.optional(), nameEn: text(2, 60), nameFr: text(2, 60), descriptionEn: text(5, 200), descriptionFr: text(5, 200), keywords: list(60, 40), sortOrder: z.coerce.number().int().min(0).max(999).default(0), active: flag,

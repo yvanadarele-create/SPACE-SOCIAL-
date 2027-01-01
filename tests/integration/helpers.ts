@@ -35,7 +35,7 @@ export async function mentor(o: Opts = {}): Promise<Actor> {
   const a = await actorOf(p);
   await saveMentorProfile(a, {
     headline: "Practical help from real work", bio: "I have run a small company for ten years and I like to explain things step by step, with examples.", categoryIds: [(await category(o.category ?? "business")).id],
-    skills: o.skills ?? ["Pricing"], languages: o.languages ?? ["en"], priceMinor: o.price ?? 10_000, currency: o.currency ?? "XOF", sessionMinutes: 60, minNoticeHours: 1, meetingUrl: "https://meet.example.com/room",
+    skills: o.skills ?? ["Pricing"], languages: o.languages ?? ["en"], priceMinor: o.price ?? 10_000, currency: o.currency ?? "XOF", sessionMinutes: 60, minNoticeHours: 1, meetingUrl: "https://meet.google.com/room",
   });
   await addExperience(a, { kind: "experience", title: "Shop owner", startYear: 2012 });
   await setAvailability(a, [1, 2, 3, 4, 5, 6, 7].map((weekday) => ({ weekday, start: "08:00", end: "20:00" })));

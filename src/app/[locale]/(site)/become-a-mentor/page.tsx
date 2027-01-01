@@ -4,9 +4,9 @@ import { becomeMentor } from "@/app/actions";
 import { ActionForm, Check, Submit } from "@/components/form";
 import { PublicPage } from "@/components/site";
 import { Link } from "@/i18n/navigation";
-import { env } from "@/lib/env";
 import { formatMoney, platformFee } from "@/lib/money";
-import { HOLD_DAYS } from "@/server/services/payments";
+import { currentCommissionBps } from "@/server/services/commission";
+import { HOLD_DAYS } from "@/server/services/earnings";
 import { getActor } from "@/server/session";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -15,7 +15,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 export default async function Become() {
   const [t, locale, actor] = await Promise.all([getTranslations(), getLocale(), getActor()]);
-  const bps = env().PLATFORM_FEE_BPS, price = 20_000, fee = platformFee(price, bps);
+  const bps = await currentCommissionBps(), price = 20_000, fee = platformFee(price, bps);
   const money = (n: number) => formatMoney(n, "XOF", locale);
   const start = !actor ? <Link href="/sign-up?as=mentor" className="btn btn-primary px-6 text-lg">{t("become.cta")}</Link>
     : actor.roles.includes("mentor") ? <Link href="/mentor" className="btn btn-primary px-6 text-lg">{t("become.ctaMentor")}</Link>

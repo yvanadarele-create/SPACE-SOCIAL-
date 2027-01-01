@@ -6,12 +6,18 @@ import { isAdmin, type Actor } from "../actor";
 import { audit } from "../audit";
 import { AppError, pgCode } from "../errors";
 import { notify } from "../notify";
+import { moderationQueue } from "./moderation";
 import { refreshVerified } from "./mentors";
 import { refreshRating } from "./trust";
 
 const s = schema;
 export const ADMIN_PAGE = 25;
 const offset = (page = 1) => (Math.max(1, page) - 1) * ADMIN_PAGE;
+
+async function pagesOf(table: Parameters<ReturnType<typeof db.select>["from"]>[0], where?: SQL) {
+  const [{ n }] = (await db.select({ n: count() }).from(table as typeof s.users).where(where)) as { n: number }[];
+  return Math.max(1, Math.ceil(n / ADMIN_PAGE));
+}
 
 /** First line of every function in this file. */
 function guard(actor: Actor) {
@@ -26,13 +32,13 @@ export async function overview(actor: Actor) {
   guard(actor);
   const one = async (q: Promise<{ n: number }[]>) => (await q)[0].n;
   const c = (t: Parameters<ReturnType<typeof db.select>["from"]>[0], w?: SQL) => one(db.select({ n: count() }).from(t as typeof s.users).where(w) as unknown as Promise<{ n: number }[]>);
-  const [users, mentors, sessions, applications, verification, reports, disputes, privacy, support, payouts, refunds] = await Promise.all([
+  const [users, mentors, sessions, applications, verification, reports, disputes, privacy, support, payouts, refunds, moderation] = await Promise.all([
     c(s.users, eq(s.users.status, "active")), c(s.mentorProfiles, eq(s.mentorProfiles.published, true)), c(s.bookings, eq(s.bookings.status, "completed")),
     c(s.mentorProfiles, eq(s.mentorProfiles.applicationStatus, "submitted")), c(s.verificationRequests, eq(s.verificationRequests.status, "pending")), c(s.reports, eq(s.reports.status, "open")),
     c(s.disputes, eq(s.disputes.status, "open")), c(s.privacyRequests, eq(s.privacyRequests.status, "pending")), c(s.supportTickets, eq(s.supportTickets.status, "open")),
-    c(s.payouts, inArray(s.payouts.status, ["requested", "processing"])), c(s.refunds, eq(s.refunds.status, "failed")),
+    c(s.payouts, inArray(s.payouts.status, ["requested", "processing"])), c(s.refunds, eq(s.refunds.status, "failed")), moderationQueue(),
   ]);
-  return { totals: { users, mentors, sessions }, queues: { applications, verification, reports, disputes, privacy, support, transactions: payouts + refunds } };
+  return { totals: { users, mentors, sessions }, queues: { applications, verification, moderation, reports, disputes, privacy, support, transactions: payouts + refunds } };
 }
 
 export async function listUsers(actor: Actor, input: { q?: string; status?: string; page?: number }) {
@@ -72,11 +78,12 @@ export async function setUserStatus(admin: Actor, id: string, status: "active" |
   await notify(id, "account_status", {}, "/help");
 }
 
-export async function listApplications(actor: Actor) {
+export async function listApplications(actor: Actor, page = 1) {
   guard(actor);
-  return db.select({ m: s.mentorProfiles, name: s.profiles.displayName, country: s.profiles.country, joined: s.users.createdAt }).from(s.mentorProfiles)
+  const rows = await db.select({ m: s.mentorProfiles, name: s.profiles.displayName, country: s.profiles.country, joined: s.users.createdAt }).from(s.mentorProfiles)
     .innerJoin(s.profiles, eq(s.profiles.userId, s.mentorProfiles.userId)).innerJoin(s.users, eq(s.users.id, s.mentorProfiles.userId))
-    .where(eq(s.mentorProfiles.applicationStatus, "submitted")).orderBy(asc(s.mentorProfiles.submittedAt)).limit(100);
+    .where(eq(s.mentorProfiles.applicationStatus, "submitted")).orderBy(asc(s.mentorProfiles.submittedAt)).limit(ADMIN_PAGE).offset(offset(page));
+  return { rows, pages: await pagesOf(s.mentorProfiles, eq(s.mentorProfiles.applicationStatus, "submitted")) };
 }
 export async function decideApplication(admin: Actor, mentorId: string, approve: boolean, note?: string) {
   guard(admin);
@@ -88,12 +95,13 @@ export async function decideApplication(admin: Actor, mentorId: string, approve:
   await notify(mentorId, approve ? "application_approved" : "application_rejected", {}, "/mentor/profile");
 }
 
-export async function listVerification(actor: Actor) {
+export async function listVerification(actor: Actor, page = 1) {
   guard(actor);
   const v = s.verificationRequests;
-  return db.select({ v, name: s.profiles.displayName, slug: s.mentorProfiles.slug, recordTitle: s.experienceRecords.title, recordOrg: s.experienceRecords.organization, fileName: s.files.originalName }).from(v)
+  const rows = await db.select({ v, name: s.profiles.displayName, slug: s.mentorProfiles.slug, recordTitle: s.experienceRecords.title, recordOrg: s.experienceRecords.organization, fileName: s.files.originalName }).from(v)
     .innerJoin(s.profiles, eq(s.profiles.userId, v.mentorId)).innerJoin(s.mentorProfiles, eq(s.mentorProfiles.userId, v.mentorId)).leftJoin(s.experienceRecords, eq(s.experienceRecords.id, v.experienceId)).leftJoin(s.files, eq(s.files.id, v.fileId))
-    .where(eq(v.status, "pending")).orderBy(asc(v.createdAt)).limit(100);
+    .where(eq(v.status, "pending")).orderBy(asc(v.createdAt)).limit(ADMIN_PAGE).offset(offset(page));
+  return { rows, pages: await pagesOf(s.verificationRequests, eq(v.status, "pending")) };
 }
 export async function decideVerification(admin: Actor, id: string, approve: boolean, note?: string) {
   guard(admin);
@@ -115,8 +123,9 @@ export async function listReports(actor: Actor, status: "open" | "resolved" | "d
   guard(actor);
   const target = alias(s.profiles, "target");
   const reporter = alias(s.profiles, "reporter");
-  return db.select({ r: s.reports, target: target.displayName, reporter: reporter.displayName }).from(s.reports).leftJoin(target, eq(target.userId, s.reports.targetUserId)).leftJoin(reporter, eq(reporter.userId, s.reports.reporterId))
+  const rows = await db.select({ r: s.reports, target: target.displayName, reporter: reporter.displayName }).from(s.reports).leftJoin(target, eq(target.userId, s.reports.targetUserId)).leftJoin(reporter, eq(reporter.userId, s.reports.reporterId))
     .where(eq(s.reports.status, status)).orderBy(desc(s.reports.severity), asc(s.reports.createdAt)).limit(ADMIN_PAGE).offset(offset(page));
+  return { rows, pages: await pagesOf(s.reports, eq(s.reports.status, status)) };
 }
 export async function resolveReport(admin: Actor, id: string, outcome: "resolved" | "dismissed", resolution: string, hideReview = false) {
   guard(admin);
@@ -129,12 +138,13 @@ export async function resolveReport(admin: Actor, id: string, outcome: "resolved
   await act(admin, `report.${outcome}`, r.targetType, r.targetId, resolution);
 }
 
-export async function listDisputes(actor: Actor) {
+export async function listDisputes(actor: Actor, page = 1) {
   guard(actor);
   const a = alias(s.profiles, "a"), b = alias(s.profiles, "b"), o = alias(s.profiles, "o");
-  return db.select({ d: s.disputes, b: s.bookings, seeker: a.displayName, mentor: b.displayName, openedBy: o.displayName }).from(s.disputes).innerJoin(s.bookings, eq(s.bookings.id, s.disputes.bookingId))
+  const rows = await db.select({ d: s.disputes, b: s.bookings, seeker: a.displayName, mentor: b.displayName, openedBy: o.displayName }).from(s.disputes).innerJoin(s.bookings, eq(s.bookings.id, s.disputes.bookingId))
     .innerJoin(a, eq(a.userId, s.bookings.seekerId)).innerJoin(b, eq(b.userId, s.bookings.mentorId)).innerJoin(o, eq(o.userId, s.disputes.openedBy))
-    .orderBy(sql`${s.disputes.status} <> 'open'`, asc(s.disputes.createdAt)).limit(100);
+    .orderBy(sql`${s.disputes.status} <> 'open'`, asc(s.disputes.createdAt)).limit(ADMIN_PAGE).offset(offset(page));
+  return { rows, pages: await pagesOf(s.disputes) };
 }
 export async function listAllBookings(actor: Actor, page = 1, status?: string) {
   guard(actor);
@@ -149,7 +159,7 @@ export async function listTransactions(actor: Actor, page = 1) {
   guard(actor);
   const m = alias(s.profiles, "m");
   const [payments, payouts] = await Promise.all([
-    db.select({ p: s.payments, refundStatus: sql<string | null>`(select status from refunds where payment_id = ${s.payments.id} order by created_at desc limit 1)` }).from(s.payments).orderBy(desc(s.payments.createdAt)).limit(ADMIN_PAGE).offset(offset(page)),
+    db.select({ p: s.payments, refundStatus: sql<string | null>`(select status from refunds where payment_id = ${s.payments.id} order by created_at desc limit 1)`, canRefund: sql<boolean>`${s.bookings.paymentStatus} = 'paid' and ${s.bookings.status} in ('completed', 'cancelled') and not exists (select 1 from earnings where booking_id = ${s.bookings.id} and status in ('in_payout', 'paid'))` }).from(s.payments).innerJoin(s.bookings, eq(s.bookings.id, s.payments.bookingId)).orderBy(desc(s.payments.createdAt)).limit(ADMIN_PAGE).offset(offset(page)),
     db.select({ o: s.payouts, mentor: m.displayName }).from(s.payouts).innerJoin(m, eq(m.userId, s.payouts.mentorId)).orderBy(sql`${s.payouts.status} in ('paid','failed')`, asc(s.payouts.createdAt)).limit(50),
   ]);
   const [{ n }] = await db.select({ n: count() }).from(s.payments);
@@ -174,14 +184,16 @@ export async function saveCategory(admin: Actor, input: { id?: string; name: Rec
   }
 }
 
-export async function listPrivacy(actor: Actor) {
+export async function listPrivacy(actor: Actor, page = 1) {
   guard(actor);
   const pq = s.privacyRequests;
-  return db.select({ r: pq, name: s.profiles.displayName }).from(pq).innerJoin(s.profiles, eq(s.profiles.userId, pq.userId)).orderBy(sql`${pq.status} <> 'pending'`, asc(pq.dueAt)).limit(100);
+  const rows = await db.select({ r: pq, name: s.profiles.displayName }).from(pq).innerJoin(s.profiles, eq(s.profiles.userId, pq.userId)).orderBy(sql`${pq.status} <> 'pending'`, asc(pq.dueAt)).limit(ADMIN_PAGE).offset(offset(page));
+  return { rows, pages: await pagesOf(pq) };
 }
-export async function listTickets(actor: Actor, status: "open" | "closed" = "open") {
+export async function listTickets(actor: Actor, status: "open" | "closed" = "open", page = 1) {
   guard(actor);
-  return db.select().from(s.supportTickets).where(eq(s.supportTickets.status, status)).orderBy(asc(s.supportTickets.createdAt)).limit(100);
+  const rows = await db.select().from(s.supportTickets).where(eq(s.supportTickets.status, status)).orderBy(asc(s.supportTickets.createdAt)).limit(ADMIN_PAGE).offset(offset(page));
+  return { rows, pages: await pagesOf(s.supportTickets, eq(s.supportTickets.status, status)) };
 }
 export async function answerTicket(admin: Actor, id: string, reply: string) {
   guard(admin);

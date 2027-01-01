@@ -13,6 +13,7 @@ import { privacyHistory } from "@/server/services/privacy";
 import { Arrive } from "./arrive";
 import { Brand } from "./brand";
 import { ActionForm, Submit } from "./form";
+import { Live } from "./live";
 import { LanguageSwitcher, MobileMenu, NavLink, TabBar } from "./menus";
 import { DevelopmentNote, SignOutButton, SkipLink } from "./site";
 
@@ -27,7 +28,7 @@ export async function Shell({ title, items, extra, notices, unread, children }: 
   const foot = <div className="mt-4 space-y-1 border-t border-line pt-4">{extra}<SignOutButton className={`${item} w-full`} /></div>;
   return (
     <div className="lg:grid lg:grid-cols-[18.5rem_1fr]">
-      <SkipLink />
+      <SkipLink /><Live />
       <div className="sticky top-3 z-40 px-3 lg:h-[calc(100dvh-1.5rem)] lg:pr-0">
         <div className="glass relative flex min-h-15 items-center gap-1 rounded-full py-1.5 pl-3 pr-2 lg:h-full lg:flex-col lg:items-stretch lg:overflow-y-auto lg:rounded-[1.9rem] lg:p-4">
           <div className="flex flex-1 items-center justify-between lg:flex-none"><span className="max-[24rem]:[&_span]:hidden"><Brand label={t("nav.home")} /></span>{bell}</div>

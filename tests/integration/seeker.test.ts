@@ -58,7 +58,7 @@ describe("booking and paying", () => {
   it("goes from request to paid, completed and reviewed", async () => {
     const s = await person("Seeker"), m = await mentor();
     const b = await booked(s, m);
-    expect(b).toMatchObject({ status: "confirmed", paymentStatus: "paid", priceMinor: 10_000, feeMinor: 1_500, meetingUrl: "https://meet.example.com/room" });
+    expect(b).toMatchObject({ status: "confirmed", paymentStatus: "paid", priceMinor: 10_000, feeMinor: 1_500, meetingUrl: "https://meet.google.com/room" });
     await refuses(completeBooking(m, b.id), "too_early");
     await refuses(leaveReview(s, { bookingId: b.id, rating: 5, comment: "Very useful session." }), "not_reviewable");
     await shift(b.id, 24 * 30);

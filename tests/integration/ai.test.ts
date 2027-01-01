@@ -57,7 +57,7 @@ describe("safety check", () => {
   });
   it("asks a person to look and never acts on the account", async () => {
     const s = await person(), m = await mentor(), id = await openConversation(s, m.id);
-    await sendMessage(s, id, "Pay me directly outside the platform with western union");
+    await sendMessage(s, id, "Give me your card number and the code PIN, I will check it");
     const r = await db.select().from(schema.reports).where(eq(schema.reports.targetUserId, s.id));
     expect(r).toHaveLength(1);
     expect(r[0]).toMatchObject({ automated: true, status: "open", reporterId: null });

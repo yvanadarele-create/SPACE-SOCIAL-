@@ -1,4 +1,4 @@
-import { and, desc, eq, isNotNull, lt, or, sql } from "drizzle-orm";
+import { and, desc, eq, isNotNull, isNull, lt, ne, or, sql } from "drizzle-orm";
 import { db, schema } from "@/db";
 import { DAY } from "@/lib/time";
 import { isAdmin, type Actor } from "../actor";
@@ -31,6 +31,8 @@ export async function exportData(actor: Actor) {
     bookings: db.select({ id: s.bookings.id, seeker: name(s.bookings.seekerId), mentor: name(s.bookings.mentorId), description: s.bookings.description, startsAt: s.bookings.startsAt, status: s.bookings.status, paymentStatus: s.bookings.paymentStatus, priceMinor: s.bookings.priceMinor, currency: s.bookings.currency }).from(s.bookings).where(or(eq(s.bookings.seekerId, id), eq(s.bookings.mentorId, id))),
     payments: db.select({ bookingId: s.payments.bookingId, provider: s.payments.provider, amountMinor: s.payments.amountMinor, currency: s.payments.currency, status: s.payments.status, createdAt: s.payments.createdAt }).from(s.payments).innerJoin(s.bookings, eq(s.bookings.id, s.payments.bookingId)).where(eq(s.bookings.seekerId, id)),
     payouts: db.select({ amountMinor: s.payouts.amountMinor, currency: s.payouts.currency, status: s.payouts.status, createdAt: s.payouts.createdAt }).from(s.payouts).where(eq(s.payouts.mentorId, id)),
+    contactChecks: db.select({ place: s.moderationEvents.place, verdict: s.moderationEvents.verdict, text: s.moderationEvents.excerpt, status: s.moderationEvents.status, appeal: s.moderationEvents.appeal, answer: s.moderationEvents.reviewNote, createdAt: s.moderationEvents.createdAt }).from(s.moderationEvents).where(eq(s.moderationEvents.userId, id)),
+    earnings: db.select({ bookingId: s.earnings.bookingId, grossMinor: s.earnings.grossMinor, commissionMinor: s.earnings.commissionMinor, netMinor: s.earnings.netMinor, currency: s.earnings.currency, status: s.earnings.status }).from(s.earnings).where(eq(s.earnings.mentorId, id)),
     messagesSent: db.select({ conversationId: s.messages.conversationId, body: s.messages.body, createdAt: s.messages.createdAt }).from(s.messages).where(eq(s.messages.senderId, id)),
     reviewsWritten: db.select({ mentor: name(s.reviews.mentorId), rating: s.reviews.rating, comment: s.reviews.comment, createdAt: s.reviews.createdAt }).from(s.reviews).where(eq(s.reviews.seekerId, id)),
     reviewsReceived: db.select({ rating: s.reviews.rating, comment: s.reviews.comment, createdAt: s.reviews.createdAt }).from(s.reviews).where(eq(s.reviews.mentorId, id)),
@@ -98,6 +100,7 @@ export async function eraseUser(userId: string) {
     await tx.delete(s.notifications).where(eq(s.notifications.userId, userId));
     await tx.delete(s.blocks).where(or(eq(s.blocks.blockerId, userId), eq(s.blocks.blockedId, userId)));
     await tx.delete(s.aiInteractions).where(eq(s.aiInteractions.userId, userId));
+    await tx.delete(s.moderationEvents).where(eq(s.moderationEvents.userId, userId));
     await tx.update(s.messages).set({ body: "" }).where(eq(s.messages.senderId, userId));
     await tx.update(s.bookings).set({ description: "", meetingUrl: null }).where(eq(s.bookings.seekerId, userId));
     await tx.update(s.supportTickets).set({ name: "Deleted user", email: "", message: "", reply: null }).where(eq(s.supportTickets.userId, userId));
@@ -117,7 +120,7 @@ export async function answerCorrection(admin: Actor, id: string, done: boolean, 
 }
 
 /** Retention, in days. The privacy policy states the same numbers: change both together. */
-export const RETENTION = { notifications: 180, auditLogs: 365, aiInteractions: 90, evidenceAfterReview: 90, closedTickets: 730 };
+export const RETENTION = { notifications: 180, auditLogs: 365, aiInteractions: 90, evidenceAfterReview: 90, closedTickets: 730, contactChecks: 180 };
 
 export async function runPrivacyJobs(now = new Date()) {
   const ago = (d: number) => new Date(now.getTime() - d * DAY);
@@ -130,6 +133,8 @@ export async function runPrivacyJobs(now = new Date()) {
   await db.delete(schema.notifications).where(lt(schema.notifications.createdAt, ago(RETENTION.notifications)));
   await db.delete(schema.auditLogs).where(lt(schema.auditLogs.createdAt, ago(RETENTION.auditLogs)));
   await db.delete(schema.aiInteractions).where(lt(schema.aiInteractions.createdAt, ago(RETENTION.aiInteractions)));
+  await db.delete(schema.moderationEvents).where(and(ne(schema.moderationEvents.status, "open"), lt(schema.moderationEvents.createdAt, ago(RETENTION.contactChecks))));
+  await db.delete(schema.moderationEvents).where(and(eq(schema.moderationEvents.status, "open"), isNull(schema.moderationEvents.appeal), lt(schema.moderationEvents.createdAt, ago(RETENTION.contactChecks))));
   await db.delete(schema.supportTickets).where(and(eq(schema.supportTickets.status, "closed"), lt(schema.supportTickets.updatedAt, ago(RETENTION.closedTickets))));
   await db.delete(schema.sessions).where(lt(schema.sessions.expiresAt, now));
   await db.delete(schema.verifications).where(lt(schema.verifications.expiresAt, now));

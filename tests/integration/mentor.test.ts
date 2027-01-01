@@ -6,7 +6,8 @@ import { completeBooking, openDispute, resolveDispute, respondToBooking } from "
 import { slotsForMentor } from "@/server/services/discovery";
 import { storeUpload } from "@/server/services/files";
 import { addDayOff, becomeMentor, getMentorWorkspace, publishProfile, removeExperience, savePayoutDetails, setAvailability, submitEvidence } from "@/server/services/mentors";
-import { mentorBalances, mentorPayouts, requestPayout, revealPayoutDetails, updatePayout } from "@/server/services/payments";
+import { mentorBalances } from "@/server/services/earnings";
+import { mentorPayouts, requestPayout, revealPayoutDetails, updatePayout } from "@/server/services/payments";
 import { actorOf, administrator, booked, bookingRow, mentor, person, refuses, shift, slotAfter } from "./helpers";
 
 const profile = async (id: string) => (await db.select().from(schema.mentorProfiles).where(eq(schema.mentorProfiles.userId, id)))[0];
@@ -24,7 +25,7 @@ describe("joining as a mentor", () => {
     const m = await mentor({ publish: false }), admin = await administrator();
     expect(await publishProfile(m)).toBe("submitted");
     expect((await profile(m.id)).published).toBe(false);
-    expect((await listApplications(admin)).some((x) => x.m.userId === m.id)).toBe(true);
+    expect((await listApplications(admin)).rows.some((x) => x.m.userId === m.id)).toBe(true);
     await refuses(decideApplication(admin, m.id, false), "reason_required");
     await decideApplication(admin, m.id, true);
     expect((await profile(m.id)).published).toBe(true);
@@ -42,7 +43,7 @@ describe("evidence", () => {
     const f = await storeUpload(m, new File([Buffer.from("%PDF-1.4 test")], "proof.pdf", { type: "application/pdf" }), "evidence");
     await submitEvidence(m, { claim: "I owned a shop", experienceId: rec.id, fileId: f.id });
     expect((await profile(m.id)).verifiedAt).toBeNull();
-    const req = (await listVerification(admin)).find((x) => x.v.mentorId === m.id)!;
+    const req = (await listVerification(admin)).rows.find((x) => x.v.mentorId === m.id)!;
     await decideVerification(admin, req.v.id, true);
     expect((await profile(m.id)).verifiedAt).not.toBeNull();
     await removeExperience(m, rec.id);
@@ -81,13 +82,14 @@ describe("requests, earnings and payouts", () => {
     await refuses(requestPayout(m, "XOF"), "payout_details_missing");
     await savePayoutDetails(m, { method: "mobile_money", details: "Orange 0700000000 A. Mentor" });
     await refuses(requestPayout(m, "XOF"), "nothing_to_pay");
-    await db.update(schema.bookings).set({ completedAt: new Date(Date.now() - 8 * 86_400_000) }).where(eq(schema.bookings.id, b.id));
+    await db.update(schema.earnings).set({ releaseAt: new Date(Date.now() - 1000) }).where(eq(schema.earnings.bookingId, b.id));
     const both = await Promise.allSettled([requestPayout(m, "XOF"), requestPayout(m, "XOF")]);
     expect(both.filter((x) => x.status === "fulfilled")).toHaveLength(1);
     const [p] = await mentorPayouts(m.id);
     expect(p).toMatchObject({ amountMinor: 8500, status: "requested" });
-    await refuses(updatePayout(admin, p.id, "paid"), "reason_required");
-    await updatePayout(admin, p.id, "paid", "TX-1");
+    await refuses(updatePayout(admin, p.id, "paid"), "payout_unconfirmed");
+    await refuses(updatePayout(admin, p.id, "paid", { reference: "TX-1" }), "payout_unconfirmed");
+    await updatePayout(admin, p.id, "paid", { reference: "TX-1", confirmed: true });
     expect((await mentorBalances(m.id))[0]).toMatchObject({ available: 0, paidOut: 8500 });
   });
   it("encrypts payout details and records who looked at them", async () => {
@@ -106,10 +108,11 @@ describe("requests, earnings and payouts", () => {
     if (row.endsAt > new Date()) await shift(b.id, 24 * 2);
     await completeBooking(m, b.id);
     await openDispute(s, b.id, "The mentor did not come to the session.");
-    expect(await mentorBalances(m.id)).toEqual([]);
+    expect((await mentorBalances(m.id))[0]).toMatchObject({ disputed: 8500, available: 0, onHold: 0 });
     const [d] = await db.select().from(schema.disputes).where(eq(schema.disputes.bookingId, b.id));
     await refuses(resolveDispute(m, d.id, "release", "I decide"), "forbidden");
     await resolveDispute(admin, d.id, "refund", "No answer from the mentor.");
     expect(await bookingRow(b.id)).toMatchObject({ status: "refunded", paymentStatus: "refunded" });
+    expect(await mentorBalances(m.id)).toEqual([]);
   });
 });

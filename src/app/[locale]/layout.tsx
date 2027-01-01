@@ -22,7 +22,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 /** Only the texts that interactive components need are sent to the browser. */
-const CLIENT = ["common", "auth", "nav", "ai", "booking", "reason", "mentor", "errorPage"] as const;
+const CLIENT = ["common", "auth", "nav", "ai", "booking", "reason", "mentor", "errorPage", "room"] as const;
 
 export default async function RootLayout({ children, params }: { children: ReactNode; params: Promise<{ locale: string }> }) {
   const { locale } = await params;

@@ -10,6 +10,7 @@ import { localized } from "@/i18n/messages";
 import { env } from "@/lib/env";
 import { LANGUAGES, languageName } from "@/lib/format";
 import { CURRENCIES, toMajor } from "@/lib/money";
+import { roomsOnSite } from "@/server/adapters/meeting";
 import { getProfile } from "@/server/services/account";
 import { activeCategories, getMentorWorkspace, OPTIONAL_STEPS, REQUIRED_STEPS } from "@/server/services/mentors";
 import { requireMentor } from "@/server/session";
@@ -40,7 +41,7 @@ export default async function MentorProfile() {
             <div className="flex gap-3"><Input name="price" type="number" inputMode="decimal" min={0} step="any" label={t("price")} hint={t("priceHint")} className="flex-1" defaultValue={p.priceMinor === null ? "" : toMajor(p.priceMinor, p.currency)} /><Select name="currency" label={t("currency")} className="w-28" options={CURRENCIES.map((x) => ({ value: x, label: x }))} defaultValue={p.currency} /></div>
             <Select name="sessionMinutes" label={t("duration")} options={[30, 45, 60, 90, 120].map((n) => ({ value: String(n), label: c("minutes", { n }) }))} defaultValue={String(p.sessionMinutes)} />
             <Input name="minNoticeHours" type="number" inputMode="numeric" min={1} max={168} label={t("notice")} defaultValue={p.minNoticeHours} />
-            <Input name="meetingUrl" type="url" inputMode="url" label={t("meeting")} hint={t("meetingHint")} optional defaultValue={p.meetingUrl ?? ""} />
+            {roomsOnSite() ? <p className="text-sm text-muted">{t("roomsNote")}</p> : <Input name="meetingUrl" type="url" inputMode="url" label={t("meeting")} hint={t("meetingHint")} optional defaultValue={p.meetingUrl ?? ""} />}
           </div>
           <Submit>{c("save")}</Submit>
         </ActionForm>

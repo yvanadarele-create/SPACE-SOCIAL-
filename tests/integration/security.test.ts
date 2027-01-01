@@ -14,7 +14,10 @@ import { cancelBooking, completeBooking, getBooking, requestBooking, respondToBo
 import { readFileFor, storeUpload } from "@/server/services/files";
 import { addExperience, getMentorWorkspace, publishProfile, removeExperience } from "@/server/services/mentors";
 import { getConversation, openConversation, sendMessage } from "@/server/services/messaging";
-import { applyPaymentState, getTestPayment, simulateTestPayment, startCheckout, updatePayout } from "@/server/services/payments";
+import { adminRefund, applyPaymentState, getTestPayment, simulateTestPayment, startCheckout, updatePayout } from "@/server/services/payments";
+import { decideModeration, listModeration, moderationOf } from "@/server/services/moderation";
+import { commissionHistory, setCommission } from "@/server/services/commission";
+import { reconcile } from "@/server/services/reconcile";
 import { createReport, leaveReview } from "@/server/services/trust";
 import { actorOf, administrator, booked, bookingRow, mentor, PASSWORD, person, refuses, slotAfter } from "./helpers";
 
@@ -24,7 +27,8 @@ describe("role escalation and the admin area", () => {
     const calls = [
       admin.overview(m), admin.listUsers(m, {}), admin.getUser(m, id), admin.setUserStatus(m, id, "suspended", "x"), admin.listApplications(m), admin.decideApplication(m, id, true), admin.listVerification(m), admin.decideVerification(m, id, true),
       admin.listReports(m), admin.resolveReport(m, id, "resolved", "x"), admin.listDisputes(m), admin.listAllBookings(m), admin.listTransactions(m), admin.listCategories(m), admin.saveCategory(m, { name: { en: "x" }, description: {}, keywords: [], sortOrder: 0, active: true }),
-      admin.listPrivacy(m), admin.listTickets(m), admin.answerTicket(m, id, "x"), admin.listAudit(m), updatePayout(m, id, "paid", "x"),
+      admin.listPrivacy(m), admin.listTickets(m), admin.answerTicket(m, id, "x"), admin.listAudit(m), updatePayout(m, id, "paid", { reference: "x", confirmed: true }),
+      listModeration(m, "appeals"), decideModeration(m, id, "confirm", "x"), moderationOf(m, id), setCommission(m, 1000, "x"), commissionHistory(m), reconcile(m), adminRefund(m, id, "x"),
     ];
     for (const c of calls) await refuses(c as Promise<unknown>, "forbidden");
   });
@@ -80,7 +84,7 @@ describe("other people's things", () => {
     await sendMessage(s, id, "ordinary words nobody reported");
     const bad = await sendMessage(s, id, "rude words that were reported");
     await createReport(m, { targetType: "message", targetId: bad.id, reason: "harassment" });
-    const seen = JSON.stringify((await admin.listReports(a)).filter((r) => r.r.targetUserId === s.id));
+    const seen = JSON.stringify((await admin.listReports(a)).rows.filter((r) => r.r.targetUserId === s.id));
     expect(seen).toContain("rude words");
     expect(seen).not.toContain("ordinary words");
     await refuses(createReport(await person(), { targetType: "message", targetId: bad.id, reason: "harassment" }), "not_found");

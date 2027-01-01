@@ -45,7 +45,7 @@ test("from two new accounts to a reviewed, paid session", async ({ browser, cont
     await expect(seeker.getByText("The payment did not go through", { exact: false })).toBeVisible();
     await pay(seeker, booking, "successful");
     await expect(seeker.getByText("Payment confirmed.", { exact: false })).toBeVisible();
-    await expect(seeker.getByRole("link", { name: "Join meeting" })).toHaveAttribute("href", "https://meet.example.com/bakery");
+    await expect(seeker.getByRole("link", { name: "Join meeting" })).toHaveAttribute("href", "https://meet.google.com/bakery");
   });
   await test.step("they write to each other", async () => {
     await button(seeker, `Write to ${name}`).click();

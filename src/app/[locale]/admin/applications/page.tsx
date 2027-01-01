@@ -1,17 +1,20 @@
 import { adminApplication } from "@/app/actions";
 import { ActionForm, Submit, Textarea } from "@/components/form";
+import { Pager } from "@/components/pager";
 import { Empty, PageTitle, Section } from "@/components/ui";
 import { Link } from "@/i18n/navigation";
 import { formatDate, languageName } from "@/lib/format";
 import { formatMoney } from "@/lib/money";
+import { num, type Query } from "@/lib/query";
 import { adminPage } from "@/server/admin-page";
 import { listApplications } from "@/server/services/admin";
 import { getMentorWorkspace } from "@/server/services/mentors";
 
-export default async function Applications() {
+export default async function Applications({ searchParams }: { searchParams: Query }) {
   const { actor, t, all, locale, tz } = await adminPage();
-  const rows = await listApplications(actor);
-  const full = await Promise.all(rows.slice(0, 20).map(async (r) => ({ ...r, w: (await getMentorWorkspace(r.m.userId))! })));
+  const page = num((await searchParams).page, 1, 100_000) ?? 1;
+  const { rows, pages } = await listApplications(actor, page);
+  const full = await Promise.all(rows.map(async (r) => ({ ...r, w: (await getMentorWorkspace(r.m.userId))! })));
   return (
     <>
       <PageTitle title={t("applications")} />
@@ -26,6 +29,7 @@ export default async function Applications() {
           <ActionForm action={adminApplication} hidden={{ id: m.userId }} className="mt-6 space-y-4 border-t border-line pt-5"><Textarea name="note" label={t("noteMentor")} rows={2} maxLength={1000} /><div className="flex flex-wrap gap-2"><Submit name="decision" value="approve">{t("approve")}</Submit><Submit name="decision" value="reject" className="btn btn-plain">{t("reject")}</Submit></div></ActionForm>
         </Section>
       )) : <Empty title={t("noApplications")} />}
+      <Pager path="/admin/applications" page={page} pages={pages} />
     </>
   );
 }

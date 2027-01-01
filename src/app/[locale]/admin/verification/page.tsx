@@ -1,14 +1,17 @@
 import { adminVerification } from "@/app/actions";
 import { ActionForm, Submit, Textarea } from "@/components/form";
+import { Pager } from "@/components/pager";
 import { Empty, PageTitle, Section } from "@/components/ui";
 import { Link } from "@/i18n/navigation";
 import { formatDate } from "@/lib/format";
+import { num, type Query } from "@/lib/query";
 import { adminPage } from "@/server/admin-page";
 import { listVerification } from "@/server/services/admin";
 
-export default async function Verification() {
+export default async function Verification({ searchParams }: { searchParams: Query }) {
   const { actor, t, locale, tz } = await adminPage();
-  const rows = await listVerification(actor);
+  const page = num((await searchParams).page, 1, 100_000) ?? 1;
+  const { rows, pages } = await listVerification(actor, page);
   return (
     <>
       <PageTitle title={t("verification")} />
@@ -21,6 +24,7 @@ export default async function Verification() {
           <ActionForm action={adminVerification} hidden={{ id: v.id }} className="mt-5 space-y-4 border-t border-line pt-5"><Textarea name="note" label={t("noteMentor")} rows={2} maxLength={1000} /><div className="flex flex-wrap gap-2"><Submit name="decision" value="approve">{t("approve")}</Submit><Submit name="decision" value="reject" className="btn btn-plain">{t("reject")}</Submit></div></ActionForm>
         </Section>
       )) : <Empty title={t("noEvidence")} />}
+      <Pager path="/admin/verification" page={page} pages={pages} />
     </>
   );
 }

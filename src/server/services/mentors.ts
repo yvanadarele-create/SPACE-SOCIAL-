@@ -8,7 +8,9 @@ import { assertInGoodStanding, assertRole, type Actor } from "../actor";
 import { audit } from "../audit";
 import { encrypt } from "../crypto";
 import { AppError } from "../errors";
+import { isMeetingUrl } from "../adapters/meeting";
 import { notifyAdmins } from "../notify";
+import { guardText } from "./moderation";
 
 const mp = schema.mentorProfiles;
 
@@ -46,7 +48,7 @@ export async function getMentorWorkspace(userId: string) {
   const missing = ([
     ["headline", profile.headline.length >= 10], ["bio", profile.bio.length >= 80], ["category", categories.length > 0], ["skills", skills.length > 0],
     ["languages", profile.languages.length > 0], ["experience", records.length > 0], ["price", profile.priceMinor !== null], ["availability", windows.length > 0],
-    ["photo", !!person?.avatar], ["meeting", !!profile.meetingUrl || env().MEETING_PROVIDER === "jitsi"],
+    ["photo", !!person?.avatar], ["meeting", !!profile.meetingUrl || env().MEETING_PROVIDER !== "manual"],
   ] as [Step, boolean][]).filter(([, ok]) => !ok).map(([s]) => s);
   const total = REQUIRED_STEPS.length + OPTIONAL_STEPS.length;
   return {
@@ -77,6 +79,8 @@ export type MentorProfileInput = {
 
 export async function saveMentorProfile(actor: Actor, input: MentorProfileInput) {
   assertRole(actor, "mentor");
+  if (input.meetingUrl && !isMeetingUrl(input.meetingUrl)) throw new AppError("meeting_host");
+  await guardText(actor, "profile", [input.headline, input.bio, input.skills.join(", ")]);
   await db.transaction(async (tx) => {
     const valid = input.categoryIds.length
       ? await tx.select({ id: schema.expertiseCategories.id }).from(schema.expertiseCategories).where(and(inArray(schema.expertiseCategories.id, input.categoryIds), eq(schema.expertiseCategories.active, true)))
@@ -111,6 +115,7 @@ export async function addExperience(actor: Actor, input: {
 }) {
   assertRole(actor, "mentor");
   if (input.startYear && input.endYear && input.endYear < input.startYear) throw new AppError("invalid_input");
+  await guardText(actor, "profile", [input.title, input.organization, input.description]);
   await db.insert(schema.experienceRecords).values({ mentorId: actor.id, ...input });
   await refreshSearchText(db, actor.id);
 }
@@ -132,6 +137,7 @@ export async function removeExperience(actor: Actor, id: string) {
 }
 export async function addPortfolio(actor: Actor, input: { title: string; description?: string; url?: string }) {
   assertRole(actor, "mentor");
+  await guardText(actor, "profile", [input.title, input.description, input.url]);
   await db.insert(schema.portfolioItems).values({ mentorId: actor.id, ...input });
 }
 export async function removePortfolio(actor: Actor, id: string) {

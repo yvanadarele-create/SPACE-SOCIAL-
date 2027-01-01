@@ -8,9 +8,12 @@ const dev = process.env.NODE_ENV === "development";
 /** Chooses the language and sets a content security policy with a fresh nonce per request. Access control lives in the services, not here. */
 export default function proxy(req: NextRequest) {
   const nonce = btoa(crypto.randomUUID());
+  // The video page is the only one that may talk to the video service.
+  const server = /^\/(?:fr\/)?bookings\/[\w-]+\/room$/.test(req.nextUrl.pathname) ? /^ws(s?:\/\/[^/]+)/.exec(process.env.LIVEKIT_URL ?? "")?.[1] : undefined;
+  const video = server ? ` ws${server} http${server}` : "";
   const csp = [
     "default-src 'self'", `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${dev ? " 'unsafe-eval'" : ""}`, "style-src 'self' 'unsafe-inline'",
-    "img-src 'self' blob: data:", "font-src 'self'", `connect-src 'self'${dev ? " ws:" : ""}`, "object-src 'none'", "base-uri 'self'",
+    "img-src 'self' blob: data:", "font-src 'self'", `connect-src 'self'${dev ? " ws:" : ""}${video}`, "media-src 'self' blob:", "object-src 'none'", "base-uri 'self'",
     "form-action 'self' https://checkout.stripe.com https://checkout.paystack.com", "frame-ancestors 'none'",
   ].join("; ");
   req.headers.set("x-nonce", nonce);

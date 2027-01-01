@@ -50,6 +50,7 @@ export const paystack: PaymentProvider = {
     if (/^refund\./.test(e.event)) {
       return { kind: "refund", paymentRef: e.data.transaction_reference, refundRef: e.data.refund_reference, status: refundStatus(e.event.slice(7)) };
     }
+    if (/^transfer\.(success|failed|reversed)$/.test(e.event)) return { kind: "payout", reference: e.data.reference, status: e.event === "transfer.success" ? "paid" : "failed" };
     return { kind: "ignored" };
   },
 };

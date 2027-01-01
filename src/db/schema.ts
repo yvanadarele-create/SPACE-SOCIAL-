@@ -103,7 +103,7 @@ export const consentRecords = pgTable("consent_records", {
 
 /* ---------- Files ---------- */
 
-export const filePurpose = pgEnum("file_purpose", ["avatar", "evidence"]);
+export const filePurpose = pgEnum("file_purpose", ["avatar", "evidence", "message"]);
 export const files = pgTable("files", {
   id: id(),
   ownerId: uuid("owner_id").notNull().references(() => users.id, { onDelete: "cascade" }),
@@ -265,6 +265,7 @@ export const bookings = pgTable("bookings", {
   durationMinutes: integer("duration_minutes").notNull(),
   priceMinor: integer("price_minor").notNull(),
   feeMinor: integer("fee_minor").notNull(),
+  feeBps: integer("fee_bps").notNull(), // the commission rate that applied on the day of the request
   currency: text("currency").notNull(),
   status: bookingStatus("status").notNull().default("requested"),
   paymentStatus: paymentStatus("payment_status").notNull().default("unpaid"),
@@ -287,6 +288,15 @@ export const bookings = pgTable("bookings", {
   check("bookings_money", sql`${t.priceMinor} >= 0 and ${t.feeMinor} >= 0 and ${t.feeMinor} <= ${t.priceMinor}`),
 ]);
 
+/** The only people who can open a session's room. Arrival times help to settle "the other person never came". */
+export const bookingParticipants = pgTable("booking_participants", {
+  bookingId: uuid("booking_id").notNull().references(() => bookings.id, { onDelete: "cascade" }),
+  userId: uuid("user_id").notNull().references(() => users.id),
+  role: roleName("role").notNull(),
+  firstJoinedAt: ts("first_joined_at"),
+  lastJoinedAt: ts("last_joined_at"),
+}, (t) => [primaryKey({ columns: [t.bookingId, t.userId] }), uniqueIndex("booking_participants_role").on(t.bookingId, t.role), index("booking_participants_user_idx").on(t.userId)]);
+
 export const bookingEvents = pgTable("booking_events", {
   id: id(),
   bookingId: uuid("booking_id").notNull().references(() => bookings.id, { onDelete: "cascade" }),
@@ -296,6 +306,15 @@ export const bookingEvents = pgTable("booking_events", {
 }, (t) => [index("booking_events_idx").on(t.bookingId, t.createdAt)]);
 
 /* ---------- Money. Amounts are integers in the currency's smallest real unit ---------- */
+
+/** Every commission rate ever set. The newest row applies to new booking requests; old bookings keep theirs. */
+export const commissionRates = pgTable("commission_rates", {
+  id: id(),
+  bps: integer("bps").notNull(),
+  reason: text("reason").notNull(),
+  setBy: uuid("set_by").references(() => users.id, { onDelete: "set null" }),
+  createdAt: createdAt(),
+}, (t) => [index("commission_rates_created_idx").on(t.createdAt), check("commission_rates_range", sql`${t.bps} between 0 and 5000`)]);
 
 export const payments = pgTable("payments", {
   id: id(),
@@ -343,15 +362,76 @@ export const payouts = pgTable("payouts", {
   reference: text("reference"),
   note: text("note"),
   processedBy: uuid("processed_by").references(() => users.id),
+  /** Who said the money arrived: the payment company's own message, or an administrator who read the operator's confirmation. */
+  confirmedVia: text("confirmed_via").$type<"provider" | "operator">(),
   paidAt: ts("paid_at"),
   createdAt: createdAt(),
   updatedAt: updatedAt(),
 }, (t) => [
+  index("payouts_reference_idx").on(t.reference),
   index("payouts_mentor_idx").on(t.mentorId),
   index("payouts_status_idx").on(t.status),
   check("payouts_amount", sql`${t.amountMinor} > 0`),
   check("payouts_paid_reference", sql`${t.status} <> 'paid' or ${t.reference} is not null`),
+  check("payouts_paid_confirmed", sql`${t.status} <> 'paid' or ${t.confirmedVia} is not null`),
 ]);
+
+/** What a mentor earned from one paid booking, and where that money is now. */
+export const earningStatus = pgEnum("earning_status", ["pending", "eligible", "available", "in_payout", "paid", "disputed", "refunding", "refunded"]);
+export const earnings = pgTable("earnings", {
+  bookingId: uuid("booking_id").primaryKey().references(() => bookings.id),
+  mentorId: uuid("mentor_id").notNull().references(() => users.id),
+  grossMinor: integer("gross_minor").notNull(),
+  commissionMinor: integer("commission_minor").notNull(),
+  netMinor: integer("net_minor").notNull(),
+  currency: text("currency").notNull(),
+  status: earningStatus("status").notNull().default("pending"),
+  releaseAt: ts("release_at"),
+  payoutId: uuid("payout_id").references(() => payouts.id),
+  isTest: boolean("is_test").notNull().default(false),
+  createdAt: createdAt(),
+  updatedAt: updatedAt(),
+}, (t) => [
+  index("earnings_mentor_idx").on(t.mentorId, t.currency, t.status),
+  index("earnings_release_idx").on(t.status, t.releaseAt),
+  index("earnings_payout_idx").on(t.payoutId),
+  check("earnings_sum", sql`${t.grossMinor} = ${t.commissionMinor} + ${t.netMinor} and ${t.commissionMinor} >= 0 and ${t.netMinor} >= 0`),
+  check("earnings_payout", sql`${t.status} not in ('in_payout', 'paid') or ${t.payoutId} is not null`),
+]);
+
+/** The money book. One line for each movement, added once and never changed. */
+export const transactions = pgTable("transactions", {
+  id: id(),
+  kind: text("kind").$type<"payment" | "refund" | "payout" | "payout_reversal">().notNull(),
+  /** The payment, refund or payout this line records. Together with the kind it can exist only once. */
+  sourceId: uuid("source_id").notNull(),
+  bookingId: uuid("booking_id").references(() => bookings.id),
+  mentorId: uuid("mentor_id").notNull().references(() => users.id),
+  amountMinor: integer("amount_minor").notNull(), // positive: received. Negative: sent back or paid out
+  commissionMinor: integer("commission_minor").notNull(),
+  mentorMinor: integer("mentor_minor").notNull(),
+  currency: text("currency").notNull(),
+  provider: text("provider").notNull(),
+  isTest: boolean("is_test").notNull().default(false),
+  createdAt: createdAt(),
+}, (t) => [
+  unique("transactions_once").on(t.kind, t.sourceId),
+  index("transactions_created_idx").on(t.createdAt),
+  index("transactions_booking_idx").on(t.bookingId),
+  check("transactions_sum", sql`${t.amountMinor} = ${t.commissionMinor} + ${t.mentorMinor}`),
+]);
+
+/** One row for each message a payment company sent us. The same message twice is stored, and acted on, once. */
+export const webhookEvents = pgTable("webhook_events", {
+  id: id(),
+  provider: text("provider").notNull(),
+  digest: text("digest").notNull(),
+  kind: text("kind").notNull(),
+  status: text("status").$type<"received" | "done" | "failed">().notNull().default("received"),
+  attempts: integer("attempts").notNull().default(1),
+  processedAt: ts("processed_at"),
+  createdAt: createdAt(),
+}, (t) => [unique("webhook_events_once").on(t.provider, t.digest), index("webhook_events_created_idx").on(t.createdAt)]);
 
 /* ---------- Communication ---------- */
 
@@ -366,6 +446,7 @@ export const conversationMembers = pgTable("conversation_members", {
   conversationId: uuid("conversation_id").notNull().references(() => conversations.id, { onDelete: "cascade" }),
   userId: uuid("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
   lastReadAt: ts("last_read_at"),
+  lastDeliveredAt: ts("last_delivered_at"),
 }, (t) => [primaryKey({ columns: [t.conversationId, t.userId] }), index("conversation_members_user_idx").on(t.userId)]);
 
 export const messages = pgTable("messages", {
@@ -373,8 +454,35 @@ export const messages = pgTable("messages", {
   conversationId: uuid("conversation_id").notNull().references(() => conversations.id, { onDelete: "cascade" }),
   senderId: uuid("sender_id").notNull().references(() => users.id),
   body: text("body").notNull(),
+  fileId: uuid("file_id").references(() => files.id, { onDelete: "set null" }),
   createdAt: createdAt(),
-}, (t) => [index("messages_conversation_idx").on(t.conversationId, t.createdAt)]);
+}, (t) => [index("messages_file_idx").on(t.fileId), index("messages_conversation_idx").on(t.conversationId, t.createdAt)]);
+
+/**
+ * Something a person wrote that looked like an exchange of contact details or an outside payment.
+ * "blocked": it was not delivered. "flagged": it was delivered, and a person should look.
+ */
+export const moderationStatus = pgEnum("moderation_status", ["open", "confirmed", "overturned"]);
+export const moderationEvents = pgTable("moderation_events", {
+  id: id(),
+  userId: uuid("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  place: text("place").$type<"message" | "booking" | "profile" | "review">().notNull(),
+  conversationId: uuid("conversation_id").references(() => conversations.id, { onDelete: "set null" }),
+  messageId: uuid("message_id").references(() => messages.id, { onDelete: "set null" }),
+  verdict: text("verdict").$type<"blocked" | "flagged">().notNull(),
+  signals: text("signals").array().notNull(),
+  excerpt: text("excerpt").notNull(),
+  status: moderationStatus("status").notNull().default("open"),
+  appeal: text("appeal"),
+  appealedAt: ts("appealed_at"),
+  reviewNote: text("review_note"),
+  reviewedBy: uuid("reviewed_by").references(() => users.id, { onDelete: "set null" }),
+  reviewedAt: ts("reviewed_at"),
+  createdAt: createdAt(),
+}, (t) => [
+  index("moderation_user_idx").on(t.userId, t.createdAt), index("moderation_status_idx").on(t.status, t.createdAt),
+  check("moderation_verdict", sql`${t.verdict} in ('blocked','flagged')`),
+]);
 
 export const notifications = pgTable("notifications", {
   id: id(),

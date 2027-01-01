@@ -116,7 +116,7 @@
   },
   "search": {
     "title": "Find a Mentor",
-    "lead": "Search by what you need, or describe your situation.",
+    "lead": "Search by topic, language, price or free time.",
     "q": "Topic, skill or name",
     "go": "Search",
     "filters": "Filters",
@@ -128,7 +128,7 @@
     "currency": "Currency",
     "maxPrice": "Highest price per session",
     "priceHint": "Choose a currency to filter by price.",
-    "weekday": "Available on",
+    "weekday": "Free on",
     "years": "Years of experience, at least",
     "rating": "Rating, at least",
     "verified": "Verified mentors only",
@@ -140,7 +140,10 @@
     "count": "{n, plural, =0 {No mentors found} one {# mentor} other {# mentors}}",
     "empty": "No mentor matches all of this yet",
     "emptyBody": "Remove a filter or try a broader word.",
-    "orderNote": "Best match puts profiles with the most of your words first, then verified mentors, then higher ratings. Nobody can pay to be placed higher."
+    "orderNote": "Best match puts profiles with the most of your words first, then verified mentors, then higher ratings. Nobody can pay to be placed higher.",
+    "describe": "Not sure what to search for? Describe your situation",
+    "soon": "Free time within",
+    "within": "{n} days"
   },
   "mentor": {
     "verified": "Verified",
@@ -478,7 +481,9 @@
     "amount": "Amount",
     "status": "Status",
     "refundState": "Refund",
-    "testMark": "test"
+    "testMark": "test",
+    "next": "Your next session",
+    "openSession": "Session details"
   },
   "mentorApp": {
     "completion": "Your profile is {n}% complete",
@@ -538,7 +543,7 @@
     "duration": "Session length",
     "notice": "Shortest notice, in hours",
     "meeting": "Your meeting link",
-    "meetingHint": "A Google Meet, Zoom or similar link. Only people with a confirmed session see it.",
+    "meetingHint": "A Google Meet, Zoom, Teams, Whereby, Webex or Jitsi link. Only people with a confirmed session see it.",
     "photo": "Photo",
     "photoHint": "JPG, PNG or WebP, up to 5 MB. Shown on your profile.",
     "uploadPhoto": "Upload photo",
@@ -611,11 +616,12 @@
     "payouts": "Payouts",
     "noPayouts": "No payouts requested yet.",
     "price2": "Price",
-    "fee": "Fee",
+    "fee": "Commission",
     "net": "You receive",
     "seeker": "Seeker",
     "reference": "Transfer reference",
-    "improve": "To make your profile stronger"
+    "improve": "To make your profile stronger",
+    "roomsNote": "Sessions take place in a private video room on Space Social. You do not need a meeting link."
   },
   "payout": {
     "requested": "Requested",
@@ -673,7 +679,7 @@
     "cancel": "Cancel session",
     "cancelTitle": "Cancel this session?",
     "cancelRefund": "The Seeker will be refunded in full: {amount}.",
-    "cancelNoRefund": "The session starts in less than 24 hours, so there is no automatic refund.",
+    "cancelNoRefund": "The session starts in less than 24 hours, so there is no refund. The mentor keeps their share for the reserved time.",
     "cancelUnpaid": "Nothing has been paid, so nothing will be charged.",
     "cancelReason": "Reason, shown to the other person",
     "keep": "Keep session",
@@ -732,7 +738,8 @@
     "testTitle": "Test payment",
     "testBody": "This page stands in for a payment company during development. No money is involved.",
     "testOk": "Simulate a successful payment",
-    "testFail": "Simulate a failed payment"
+    "testFail": "Simulate a failed payment",
+    "setLinkHint": "Google Meet, Zoom, Teams, Whereby, Webex or Jitsi"
   },
   "msg": {
     "title": "Messages",
@@ -745,9 +752,22 @@
     "you": "You",
     "blocked": "You cannot write to each other because one of you has blocked the other.",
     "back": "All conversations",
-    "safety": "Keep payments and agreements on Space Social. That way we can help if something goes wrong.",
+    "safety": "Messages are checked automatically for phone numbers, addresses and payments made elsewhere.",
     "deleted": "Message deleted",
-    "reportMessage": "Report this message"
+    "reportMessage": "Report this message",
+    "attach": "Add a file",
+    "attachRemove": "Remove the file",
+    "attachHint": "PDF or picture, up to 5 MB",
+    "document": "Document (PDF)",
+    "picture": "Picture",
+    "file": "File",
+    "openFile": "Open file in a new tab",
+    "state": {
+      "sent": "Sent",
+      "delivered": "Delivered",
+      "read": "Read"
+    },
+    "safetyMore": "How this protects you"
   },
   "safety": {
     "report": "Report",
@@ -951,7 +971,7 @@
     "markPaid": "Paid",
     "markFailed": "Failed",
     "reference": "Transfer reference, required for Paid",
-    "note": "Note",
+    "note": "Note, required for Failed",
     "update": "Update payout",
     "newCategory": "New category",
     "nameEn": "Name in English",
@@ -978,7 +998,71 @@
     "who": "Who",
     "target": "Concerns",
     "system": "System",
-    "eventFilter": "Event starts with"
+    "eventFilter": "Event starts with",
+    "moderation": "Message protection",
+    "commission": "Commission",
+    "mod": {
+      "lead": "Texts stopped or noted by the automatic check. Somebody with {n} stopped texts in {days} days needs a decision by a person. Nothing is suspended automatically.",
+      "view": {
+        "appeals": "Second looks",
+        "stopped": "Stopped",
+        "flagged": "Delivered, to check",
+        "done": "Decided"
+      },
+      "verdict": {
+        "blocked": "Not delivered",
+        "flagged": "Delivered"
+      },
+      "recent": "{n} stopped in {days} days",
+      "appeal": "The person’s explanation",
+      "note": "Note",
+      "noteAppeal": "Answer to the person, required when you keep the decision",
+      "confirm": "It breaks the rules",
+      "overturn": "It was fine",
+      "deliverNote": "“It was fine” delivers the message now and removes it from the count.",
+      "countNote": "To restrict or suspend somebody, open their account.",
+      "decided": {
+        "confirmed": "Breaks the rules",
+        "overturned": "Was fine"
+      },
+      "none": "Nothing to look at here"
+    },
+    "fee": {
+      "now": "Commission on new bookings",
+      "body": "Every booking keeps the rate of the day it was requested. A change never touches existing bookings.",
+      "new": "New rate, in percent",
+      "hint": "From 0 to {max}",
+      "save": "Change commission",
+      "history": "Earlier changes",
+      "reason": "Reason",
+      "noHistory": "Never changed. The server’s starting value applies."
+    },
+    "payoutConfirmed": "The bank or operator confirmed that this transfer arrived (needed for Paid)",
+    "refundNow": "Refund",
+    "refundTitle": "Refund {amount} to the Seeker?",
+    "refundBody": "The payment company is asked to return the full amount. The mentor’s earning for this session is withdrawn. This cannot be undone.",
+    "book": {
+      "title": "Money book",
+      "received": "Received",
+      "refunded": "Refunded",
+      "commission": "Commission",
+      "owed": "Owed to mentors",
+      "paidOut": "Paid to mentors",
+      "empty": "No money has moved yet.",
+      "ok": "All records agree with each other.",
+      "note": "These checks compare our own records. Compare the totals with the payment company’s statement as well.",
+      "check": {
+        "needsReview": "Payment with a different amount, or paid twice. Check it with the payment company",
+        "paidWithoutPayment": "Booking marked paid without a confirmed payment",
+        "paymentNotBooked": "Confirmed payment missing from the book",
+        "earningDiffers": "Payment and mentor’s earning do not match",
+        "refundStuck": "Refund waiting for more than two days",
+        "refundNotBooked": "Refund missing from the book",
+        "payoutDiffers": "Payout and its sessions do not add up",
+        "paymentOld": "Payment without an answer for more than a day",
+        "webhookFailed": "Message from the payment company that could not be handled"
+      }
+    }
   },
   "errorPage": {
     "notFound": "This page does not exist",
@@ -1033,7 +1117,9 @@
     "account_status": "The status of your account changed",
     "privacy_updated": "Your privacy request was updated",
     "support_reply": "We answered your support request",
-    "admin_attention": "Something needs an administrator: {topic}"
+    "admin_attention": "Something needs an administrator: {topic}",
+    "moderation_updated": "An administrator looked at your stopped text",
+    "earning_refunded": "A session was refunded to the Seeker"
   },
   "email": {
     "hello": "Hello {name},",
@@ -1082,7 +1168,14 @@
     "dispute_window_closed": "A dispute can be opened from the start of a paid session until 7 days after it.",
     "too_early": "You can do this after the session has ended.",
     "in_use": "A category with this name already exists.",
-    "unexpected": "Something went wrong on our side. Try again."
+    "unexpected": "Something went wrong on our side. Try again.",
+    "nothing_changed": "This is already the current value.",
+    "already_paid_out": "The mentor’s share is already in a payout, so it cannot be refunded here.",
+    "payout_unconfirmed": "A payout is only marked as paid with its transfer reference and your confirmation that it arrived.",
+    "contact_sharing": "This was not sent. Phone numbers, addresses, links to other apps and payments elsewhere are not allowed here. Remove them and try again. If this is a mistake, ask for a second look under Message protection.",
+    "attachments_closed": "You can send files to each other once a session has been accepted.",
+    "room_closed": "The room is only open around the time of a confirmed session.",
+    "meeting_host": "Use a link from Google Meet, Zoom, Teams, Whereby, Webex or Jitsi."
   },
   "field": {
     "required": "This is required.",
@@ -1097,7 +1190,8 @@
     "invalid": "This value is not valid.",
     "yearOrder": "The end year must not be before the start year.",
     "fileOrLink": "Add a document or a link.",
-    "payoutReference": "Enter the transfer’s reference."
+    "payoutReference": "Enter the transfer’s reference.",
+    "payoutConfirmed": "Confirm that the transfer arrived."
   },
   "done": {
     "saved": "Changes saved",
@@ -1137,6 +1231,112 @@
     "reviewSent": "Review published",
     "ticketSent": "Message sent",
     "decisionSaved": "Decision saved",
-    "replySent": "Answer sent"
+    "replySent": "Answer sent",
+    "messageNoted": "Sent. Please keep contact details and payments on Space Social.",
+    "appealSent": "Sent to an administrator",
+    "refundStarted": "Refund sent to the payment company",
+    "commissionSaved": "New commission saved"
+  },
+  "money": {
+    "in": "Money in {currency}",
+    "available": "Available balance",
+    "gross": "Total revenue",
+    "fees": "Platform commission",
+    "net": "Net earnings",
+    "pending": "Pending earnings",
+    "booked": "Paid, session still to come",
+    "hold": "Waiting {days} days after the session",
+    "disputed": "Held during a dispute",
+    "inPayout": "Payout in progress",
+    "paidOut": "Paid out",
+    "completed": "Completed sessions",
+    "upcoming": "Upcoming sessions",
+    "addDetails": "Add payout details",
+    "from": "Available on {date}",
+    "state": {
+      "pending": "Session to come",
+      "eligible": "Waiting period",
+      "available": "Available",
+      "in_payout": "Payout in progress",
+      "paid": "Paid out",
+      "disputed": "In dispute",
+      "refunding": "Refund in progress",
+      "refunded": "Refunded"
+    }
+  },
+  "guard": {
+    "title": "Message protection",
+    "lead": "Agreements and payments stay on Space Social, so that refunds, disputes and reviews work for both of you.",
+    "rules": "What is checked",
+    "rule": {
+      "numbers": "Phone numbers, email addresses and requests for them are not delivered.",
+      "links": "Links and invitations to other messaging apps are not delivered.",
+      "money": "Offers to pay outside Space Social are not delivered.",
+      "limits": "The check is automatic, so it can be wrong in both directions. An administrator can look again, and no account is closed by it alone."
+    },
+    "repeated": "{n} of your texts were stopped in the last {days} days. An administrator will look at them. If one was stopped by mistake, ask for a second look below.",
+    "mine": "Your stopped texts",
+    "none": "None of your texts was stopped.",
+    "place": {
+      "message": "Message",
+      "booking": "Session request or reason",
+      "profile": "Profile",
+      "review": "Review"
+    },
+    "state": {
+      "open": "Not delivered",
+      "appealed": "Second look asked",
+      "confirmed": "Decision kept",
+      "overturned": "Cleared"
+    },
+    "why": "Found: {reasons}",
+    "signal": {
+      "phone": "phone number",
+      "email": "email address",
+      "link": "link to another app",
+      "handle": "account name",
+      "invitation": "invitation to talk elsewhere",
+      "outside_payment": "payment outside Space Social",
+      "outside_meeting": "outside meeting link"
+    },
+    "yourAppeal": "You wrote",
+    "answer": "Administrator’s answer",
+    "appeal": "This was a mistake",
+    "appealTitle": "Ask for a second look",
+    "appealBody": "An administrator reads the text and your explanation. If it was fine, a message is delivered and no longer counted.",
+    "appealLabel": "Why was it fine?",
+    "appealSend": "Send"
+  },
+  "room": {
+    "title": "Session with {name}",
+    "enter": "Enter the room",
+    "join": "Join session",
+    "joining": "Connecting…",
+    "withCamera": "Join with my camera on",
+    "private": "Only the two of you can enter. Space Social does not record sessions.",
+    "opensAt": "The room opens 15 minutes before the session: {date}.",
+    "over": "This session’s room is closed.",
+    "notConfirmed": "The room opens once the session is confirmed.",
+    "back": "Back to the session page",
+    "failed": "The connection to the room failed. Check your internet connection and try again.",
+    "leftTitle": "You left the room",
+    "leftBody": "You can come back until the room closes.",
+    "rejoin": "Go back in",
+    "waiting": "Waiting for {name} to join",
+    "cameraOff": "Camera off",
+    "screen": "Shared screen",
+    "reconnecting": "Reconnecting…",
+    "theirMicOff": "{name}’s microphone is off",
+    "startSound": "Turn sound on",
+    "micOn": "Turn microphone on",
+    "micOff": "Turn microphone off",
+    "cameraStart": "Turn camera on",
+    "cameraStop": "Turn camera off",
+    "screenStart": "Share my screen",
+    "screenStop": "Stop sharing my screen",
+    "leave": "Leave",
+    "noMic": "Your microphone could not be used. Allow it in your browser’s settings, then try again.",
+    "noCamera": "Your camera could not be used. You can continue with sound only.",
+    "noScreen": "Your screen was not shared."
   }
 }

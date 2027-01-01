@@ -1,14 +1,17 @@
 import { adminCorrection } from "@/app/actions";
 import { ActionForm, Submit, Textarea } from "@/components/form";
+import { Pager } from "@/components/pager";
 import { Empty, PageTitle, Section, Status } from "@/components/ui";
 import { Link } from "@/i18n/navigation";
 import { formatDate } from "@/lib/format";
+import { num, type Query } from "@/lib/query";
 import { adminPage } from "@/server/admin-page";
 import { listPrivacy } from "@/server/services/admin";
 
-export default async function Privacy() {
+export default async function Privacy({ searchParams }: { searchParams: Query }) {
   const { actor, t, all, locale, tz } = await adminPage();
-  const rows = await listPrivacy(actor);
+  const page = num((await searchParams).page, 1, 100_000) ?? 1;
+  const { rows, pages } = await listPrivacy(actor, page);
   return (
     <>
       <PageTitle title={t("privacy")} />
@@ -21,6 +24,7 @@ export default async function Privacy() {
           {r.response && <p className="mt-4 border-t border-line pt-4">{r.response}</p>}
         </Section>
       )) : <Empty title={t("noPrivacy")} />}
+      <Pager path="/admin/privacy" page={page} pages={pages} />
     </>
   );
 }

@@ -5,6 +5,7 @@ import { assessText } from "../ai/safety";
 import { audit } from "../audit";
 import { AppError, pgCode } from "../errors";
 import { notify, notifyAdmins } from "../notify";
+import { guardText } from "./moderation";
 
 const rv = schema.reviews, rp = schema.reports;
 
@@ -13,6 +14,7 @@ export async function leaveReview(actor: Actor, input: { bookingId: string; rati
   const [b] = await db.select().from(schema.bookings).where(eq(schema.bookings.id, input.bookingId));
   if (!b || b.seekerId !== actor.id) throw new AppError("not_found");
   if (b.status !== "completed") throw new AppError("not_reviewable");
+  await guardText(actor, "review", [input.comment]);
   try {
     await db.transaction(async (tx) => {
       await tx.insert(rv).values({ ...input, seekerId: actor.id, mentorId: b.mentorId });
@@ -39,7 +41,7 @@ export async function createReport(actor: Actor, input: { targetType: "user" | "
     const [m] = await db.select({ m: schema.messages }).from(schema.messages)
       .innerJoin(schema.conversationMembers, and(eq(schema.conversationMembers.conversationId, schema.messages.conversationId), eq(schema.conversationMembers.userId, actor.id))).where(eq(schema.messages.id, input.targetId));
     if (!m) throw new AppError("not_found");
-    targetUserId = m.m.senderId; excerpt = m.m.body;
+    targetUserId = m.m.senderId; excerpt = m.m.body || (m.m.fileId ? "[file]" : "");
   } else if (input.targetType === "review") {
     const [r] = await db.select().from(rv).where(eq(rv.id, input.targetId));
     if (!r) throw new AppError("not_found");
