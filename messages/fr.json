@@ -1061,7 +1061,8 @@
         "refundNotBooked": "Remboursement absent du livre",
         "payoutDiffers": "Versement et séances ne concordent pas",
         "paymentOld": "Paiement sans réponse depuis plus d’un jour",
-        "webhookFailed": "Message du prestataire de paiement non traité"
+        "webhookFailed": "Message du prestataire de paiement non traité",
+        "paidTooMuch": "Un mentor a reçu plus que ses revenus"
       }
     }
   },

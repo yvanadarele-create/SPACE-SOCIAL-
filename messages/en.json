@@ -1061,7 +1061,8 @@
         "refundNotBooked": "Refund missing from the book",
         "payoutDiffers": "Payout and its sessions do not add up",
         "paymentOld": "Payment without an answer for more than a day",
-        "webhookFailed": "Message from the payment company that could not be handled"
+        "webhookFailed": "Message from the payment company that could not be handled",
+        "paidTooMuch": "A mentor was paid more than they earned"
       }
     }
   },

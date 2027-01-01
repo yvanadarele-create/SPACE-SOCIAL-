@@ -224,6 +224,11 @@ describe("money", () => {
     await db.update(schema.earnings).set({ grossMinor: 10_000, netMinor: 8500 }).where(eq(schema.earnings.bookingId, b.id));
     expect((await reconcile(admin)).totals.find((t) => t.currency === "XOF")!.received).toBeGreaterThanOrEqual(10_000);
   });
+  it("notices a mentor who was paid more than they earned", async () => {
+    const admin = await administrator(), m = await mentor();
+    await db.insert(schema.transactions).values({ kind: "payout", sourceId: randomUUID(), mentorId: m.id, amountMinor: -500, commissionMinor: 0, mentorMinor: -500, currency: "XOF", provider: "operator", isTest: true });
+    expect((await reconcile(admin)).problems.find((p) => p.check === "paidTooMuch")).toMatchObject({ refs: [m.displayName] });
+  });
   it("holds the earning during a dispute", async () => {
     const s = await person(), m = await mentor(), b = await booked(s, m);
     await shift(b.id, 24 * 30);

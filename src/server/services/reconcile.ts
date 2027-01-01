@@ -12,10 +12,11 @@ const CHECKS: Record<string, SQL> = {
   refundStuck: sql`select b.id, b.id::text as ref from bookings b where b.payment_status = 'refund_pending' and b.updated_at < now() - interval '2 days'`,
   refundNotBooked: sql`select r.id, coalesce(r.provider_ref, r.id::text) as ref from refunds r where r.status = 'succeeded' and not exists (select 1 from transactions t where t.kind = 'refund' and t.source_id = r.id and t.amount_minor = -r.amount_minor)`,
   payoutDiffers: sql`select o.id, coalesce(o.reference, o.id::text) as ref from payouts o where o.status <> 'failed' and o.amount_minor <> (select coalesce(sum(e.net_minor), 0) from earnings e where e.payout_id = o.id)`,
+  paidTooMuch: sql`select min(t.id::text) as id, coalesce(u.display_name, t.mentor_id::text) as ref from transactions t left join profiles u on u.user_id = t.mentor_id where t.mentor_id is not null group by t.mentor_id, u.display_name, t.currency, t.is_test having sum(t.mentor_minor) < 0`,
   paymentOld: sql`select p.id, p.provider_ref as ref from payments p where p.status = 'pending' and p.provider <> 'test' and p.created_at < now() - interval '1 day' and p.created_at > now() - interval '3 days'`,
   webhookFailed: sql`select w.id, w.kind as ref from webhook_events w where w.status = 'failed' and w.created_at > now() - interval '30 days'`,
 };
-export type CheckName = "needsReview" | "paidWithoutPayment" | "paymentNotBooked" | "earningDiffers" | "refundStuck" | "refundNotBooked" | "payoutDiffers" | "paymentOld" | "webhookFailed";
+export type CheckName = "needsReview" | "paidWithoutPayment" | "paymentNotBooked" | "earningDiffers" | "refundStuck" | "refundNotBooked" | "payoutDiffers" | "paidTooMuch" | "paymentOld" | "webhookFailed";
 export type BookTotal = { currency: string; isTest: boolean; received: number; refunded: number; commission: number; owed: number; paidOut: number };
 
 /** Compares our own records with each other and adds up the book. What the payment company's own statement says still has to be read there. */

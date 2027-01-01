@@ -139,7 +139,7 @@ INSERT INTO "transactions" ("kind", "source_id", "booking_id", "mentor_id", "amo
     FROM "payments" p JOIN "bookings" b ON b.id = p.booking_id WHERE p.status = 'succeeded'
   UNION ALL SELECT 'refund', r.id, b.id, b.mentor_id, -b.price_minor, -b.fee_minor, b.fee_minor - b.price_minor, b.currency, p.provider, p.is_test, r.updated_at
     FROM "refunds" r JOIN "payments" p ON p.id = r.payment_id JOIN "bookings" b ON b.id = p.booking_id WHERE r.status = 'succeeded'
-  UNION ALL SELECT 'payout', o.id, NULL, o.mentor_id, -o.amount_minor, 0, -o.amount_minor, o.currency, 'operator', false, coalesce(o.paid_at, o.created_at)
+  UNION ALL SELECT 'payout', o.id, NULL, o.mentor_id, -o.amount_minor, 0, -o.amount_minor, o.currency, 'operator', coalesce((SELECT bool_or(e.is_test) FROM "earnings" e WHERE e.payout_id = o.id), false), coalesce(o.paid_at, o.created_at)
     FROM "payouts" o WHERE o.status = 'paid';
 --> statement-breakpoint
 -- The money book is append-only, even for the application's own database user.
