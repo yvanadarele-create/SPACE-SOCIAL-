@@ -27,7 +27,7 @@ These are in the code: full refund up to 24 hours before (`services/bookings.ts`
 
 `PAYMENT_PROVIDERS` is a list in order of preference. The first one that supports the mentor's currency is used.
 
-**Paystack (XOF).** Set `PAYSTACK_SECRET_KEY`, and `PAYSTACK_WEBHOOK_SECRET` to the same value, because Paystack signs its webhooks with the secret key. Add the webhook address `https://your-site/api/webhooks/paystack`.
+**Paystack (XOF).** Set `PAYSTACK_SECRET_KEY` and `PAYSTACK_WEBHOOK_SECRET`. The second is the signing secret (`whsec_...`) from Developers, API configuration, Webhook Signing Secrets, not the secret key. Add the webhook address `https://your-site/api/webhooks/paystack`.
 
 **Stripe (USD, EUR).** Set `STRIPE_SECRET_KEY` and `STRIPE_WEBHOOK_SECRET`. Add the webhook address `https://your-site/api/webhooks/stripe` with the events `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `checkout.session.async_payment_failed`, `checkout.session.expired`, `refund.created`, `refund.updated` and `refund.failed`.
 
