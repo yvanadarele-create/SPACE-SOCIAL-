@@ -30,7 +30,7 @@ export async function Shell({ title, items, extra, notices, unread, children }: 
       <div className="on-dark sticky top-0 z-40 bg-cosmic lg:h-dvh lg:overflow-y-auto">
         <div className="relative flex min-h-16 items-center gap-2 px-4 lg:flex-col lg:items-stretch lg:px-5 lg:py-5">
           <div className="flex flex-1 items-center justify-between lg:flex-none"><span className="max-[24rem]:[&_span]:hidden"><Brand label={t("nav.home")} /></span>{bell}</div>
-          <MobileMenu>{nav}{foot}<div className="mt-3 px-3"><LanguageSwitcher /></div></MobileMenu>
+          <div className="lg:hidden"><MobileMenu>{nav}{foot}<div className="mt-3 px-3"><LanguageSwitcher /></div></MobileMenu></div>
           <div className="mt-5 hidden lg:block">{nav}{foot}<div className="mt-3 px-3"><LanguageSwitcher /></div></div>
         </div>
       </div>

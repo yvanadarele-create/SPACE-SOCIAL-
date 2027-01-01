@@ -30,7 +30,11 @@
     "demo": "Données de démonstration. Ce site de développement montre des profils inventés pour les tests.",
     "testPayments": "Les paiements de test sont activés. Aucun argent réel ne circule sur ce site.",
     "deletedUser": "Compte supprimé",
-    "photoOf": "Photo de {name}"
+    "photoOf": "Photo de {name}",
+    "filter": "Afficher",
+    "search": "Rechercher",
+    "edit": "Modifier",
+    "pages": "Pages"
   },
   "nav": {
     "main": "Principal",
@@ -753,7 +757,8 @@
       "false_claims": "Fausses qualifications",
       "privacy": "Partage d’informations privées",
       "other": "Autre chose"
-    }
+    },
+    "unblockName": "Débloquer {name}"
   },
   "notif": {
     "title": "Notifications",

@@ -30,7 +30,11 @@
     "demo": "Demo data. This development site shows invented profiles for testing.",
     "testPayments": "Test payments are on. No real money moves on this site.",
     "deletedUser": "Deleted user",
-    "photoOf": "Photo of {name}"
+    "photoOf": "Photo of {name}",
+    "filter": "Show",
+    "search": "Search",
+    "edit": "Edit",
+    "pages": "Pages"
   },
   "nav": {
     "main": "Main",
@@ -753,7 +757,8 @@
       "false_claims": "False qualifications",
       "privacy": "Shares private information",
       "other": "Something else"
-    }
+    },
+    "unblockName": "Unblock {name}"
   },
   "notif": {
     "title": "Notifications",

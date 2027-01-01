@@ -30,7 +30,7 @@ export function MobileMenu({ children }: { children: ReactNode }) {
   const [openOn, setOpenOn] = useState<string | null>(null);
   const open = openOn === path;
   return (
-    <div className="lg:hidden" onKeyDown={(e) => { if (e.key === "Escape") setOpenOn(null); }}>
+    <div onKeyDown={(e) => { if (e.key === "Escape") setOpenOn(null); }}>
       <button type="button" aria-expanded={open} aria-controls="mobile-menu" onClick={() => setOpenOn(open ? null : path)} className="flex min-h-11 items-center gap-2 rounded-md px-2 font-medium text-white">
         {open ? <X aria-hidden className="size-6" /> : <Menu aria-hidden className="size-6" />}<span className={open ? "" : "max-[26rem]:sr-only"}>{open ? t("common.close") : t("nav.menu")}</span>
       </button>

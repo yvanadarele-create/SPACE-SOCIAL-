@@ -26,12 +26,12 @@ export async function SiteHeader() {
     <header className="on-dark sticky top-0 z-40 bg-cosmic">
       <div className="wrap relative flex min-h-16 items-center gap-4">
         <Brand label={t("home")} />
-        <nav aria-label={t("main")} className="ml-4 hidden flex-1 gap-1 lg:flex">
-          {MAIN.map(([href, k]) => <NavLink key={href} href={href} className="rounded-md px-3 py-2 font-medium text-lilac hover:text-white" active="!text-white underline decoration-gold decoration-2 underline-offset-8">{t(k)}</NavLink>)}
+        <nav aria-label={t("main")} className="ml-4 hidden flex-1 xl:flex">
+          {MAIN.map(([href, k]) => <NavLink key={href} href={href} className="whitespace-nowrap rounded-md px-2.5 py-2 font-medium text-lilac hover:text-white" active="!text-white underline decoration-gold decoration-2 underline-offset-8">{t(k)}</NavLink>)}
         </nav>
-        <div className="ml-auto flex items-center gap-2 lg:ml-0"><LanguageSwitcher /><div className="hidden items-center gap-2 lg:flex">{account}</div></div>
+        <div className="ml-auto flex items-center gap-2 xl:ml-0"><LanguageSwitcher /><div className="hidden items-center gap-2 xl:flex">{account}</div></div>
       </div>
-      <div className="wrap border-t border-cosmic-2 py-1 lg:hidden">
+      <div className="wrap border-t border-cosmic-2 py-1 xl:hidden">
         <div className="-ml-2 flex items-center justify-between gap-2"><MobileMenu>
           <nav aria-label={t("main")} className="flex flex-col">{MAIN.map(([href, k]) => <NavLink key={href} href={href} className="border-b border-cosmic-2 py-3.5 text-lg font-medium">{t(k)}</NavLink>)}</nav>
         </MobileMenu><div className="flex gap-2">{account}</div></div>

@@ -1,3 +1,4 @@
+import { deleteFile } from "./files";
 import { and, asc, desc, eq, inArray, sql } from "drizzle-orm";
 import { db, schema, type Executor } from "@/db";
 import { env } from "@/lib/env";
@@ -115,8 +116,16 @@ export async function addExperience(actor: Actor, input: {
 }
 export async function removeExperience(actor: Actor, id: string) {
   assertRole(actor, "mentor");
-  const gone = await db.delete(schema.experienceRecords).where(and(eq(schema.experienceRecords.id, id), eq(schema.experienceRecords.mentorId, actor.id))).returning({ id: schema.experienceRecords.id });
-  if (!gone.length) throw new AppError("not_found");
+  const mine = and(eq(schema.experienceRecords.id, id), eq(schema.experienceRecords.mentorId, actor.id));
+  // The evidence belongs to the item: it goes too, so its approval can no longer support the verified mark.
+  const files = await db.transaction(async (tx) => {
+    const [record] = await tx.select({ id: schema.experienceRecords.id }).from(schema.experienceRecords).where(mine).for("update");
+    if (!record) throw new AppError("not_found");
+    const removed = await tx.delete(schema.verificationRequests).where(eq(schema.verificationRequests.experienceId, id)).returning({ fileId: schema.verificationRequests.fileId });
+    await tx.delete(schema.experienceRecords).where(mine);
+    return removed;
+  });
+  for (const f of files) if (f.fileId) await deleteFile(f.fileId);
   await refreshSearchText(db, actor.id);
   await refreshVerified(db, actor.id);
   await unpublishIfIncomplete(actor.id);

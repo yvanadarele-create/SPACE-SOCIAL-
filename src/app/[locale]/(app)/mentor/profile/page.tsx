@@ -49,7 +49,7 @@ export default async function MentorProfile() {
 
       <Section id="records" title={t("records")}>
         <p className="mb-5 text-muted">{t("recordsBody")}</p>
-        {w.records.length > 0 && <ul className="mb-6 divide-y divide-line">{w.records.map((r) => <li key={r.id} className="flex items-start justify-between gap-4 py-3"><div><p className="font-semibold">{r.title} {r.verifiedAt && <Verified label={m("recordVerified")} />}</p><p className="text-muted">{[t(`kinds.${r.kind}`), r.organization, [r.startYear, r.endYear].filter(Boolean).join("–")].filter(Boolean).join(", ")}</p>{r.description && <p className="mt-1 max-w-[65ch] whitespace-pre-line">{r.description}</p>}</div>{remove(removeExperience, r.id, r.title)}</li>)}</ul>}
+        {w.records.length > 0 && <ul className="mb-6 divide-y divide-line">{w.records.map((r) => <li key={r.id} className="flex items-start justify-between gap-4 py-3"><div><p className="font-semibold">{r.title} {r.verifiedAt && <Verified label={m("itemVerified")} />}</p><p className="text-muted">{[t(`kinds.${r.kind}`), r.organization, [r.startYear, r.endYear].filter(Boolean).join("–")].filter(Boolean).join(", ")}</p>{r.description && <p className="mt-1 max-w-[65ch] whitespace-pre-line">{r.description}</p>}</div>{remove(removeExperience, r.id, r.title)}</li>)}</ul>}
         <Modal trigger={t("addRecord")} title={t("records")}>
           <ActionForm action={addExperience}>
             <Select name="kind" label={t("kind")} options={KINDS.map((k) => ({ value: k, label: t(`kinds.${k}`) }))} /><Input name="title" label={t("recordTitle")} maxLength={120} /><Input name="organization" label={t("organization")} optional maxLength={120} />
