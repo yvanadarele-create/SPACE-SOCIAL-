@@ -53,3 +53,7 @@ Known limit: administrators sign in with a password only. Add a second step befo
 Five assistants: finding mentors, mentor profiles, booking times, support, and safety checks. Each answer says it comes from software and offers a person. By default they follow written rules on our own server and nothing is sent outside.
 
 With an AI provider, the model only helps to understand the question or to word an answer. Mentors always come from our database, contact details are removed first, and it is used only for people who agreed to it in Settings. Private messages are never sent. The safety check can open a report for an administrator, but it cannot restrict anyone.
+
+## The homepage planet
+
+`src/components/planet` draws the logo's planet with Three.js. The sphere, four ring bands and ten thin hoops are separate shapes (`scene.ts`); their light and colour are in `shaders.ts`; how it follows the cursor, a drag and its way back is in `motion.ts`. The code loads after the page (about 140 KB) and only on the homepage. It draws fewer pixels on slow devices, stops when it is out of sight, and follows the visitor's reduced-motion setting. Where 3D is not available, or the visitor is saving data, `public/brand/planet.webp` stays in its place. After changing the planet's look, redraw that picture with `npx tsx scripts/planet-poster.ts`.

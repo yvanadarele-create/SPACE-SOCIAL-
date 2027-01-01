@@ -4,7 +4,7 @@ import { defineConfig } from "vitest/config";
 export default defineConfig({
   resolve: { alias: { "@": path.resolve(import.meta.dirname, "src") } },
   test: {
-    include: ["tests/integration/**/*.test.ts"], globalSetup: "tests/integration/setup.ts", fileParallelism: false, testTimeout: 20_000, server: { deps: { inline: ["next-intl"] } },
+    include: ["tests/{unit,integration}/**/*.test.ts"], globalSetup: "tests/integration/setup.ts", fileParallelism: false, testTimeout: 20_000, server: { deps: { inline: ["next-intl"] } },
     env: {
       APP_ENV: "test", APP_URL: "http://localhost:3000", DATABASE_URL: process.env.TEST_DATABASE_URL ?? "postgresql://space:space@localhost:5432/space_social_test",
       AUTH_SECRET: "a".repeat(64), ENCRYPTION_KEY: "b".repeat(64), CRON_SECRET: "c".repeat(32), PLATFORM_FEE_BPS: "1500", MENTOR_REVIEW_REQUIRED: "true",

@@ -1,5 +1,5 @@
 import { getLocale, getTranslations } from "next-intl/server";
-import { Planet } from "@/components/planet";
+import { Planet } from "@/components/planet/planet";
 import { MentorList, MentorRow } from "@/components/mentor-row";
 import { Empty } from "@/components/ui";
 import { localized } from "@/i18n/messages";
@@ -13,17 +13,16 @@ export default async function Home() {
   const steps = (p: "s" | "m") => [1, 2, 3].map((n) => ({ n, title: t(`home.${p}${n}` as "home.s1"), body: t(`home.${p}${n}b` as "home.s1b") }));
   return (
     <main id="content">
-      <section className="on-dark relative overflow-hidden bg-cosmic text-white">
-        <div className="wrap relative grid items-center gap-x-8 lg:min-h-[38rem] lg:grid-cols-[1.15fr_1fr]">
-          <div className="relative z-10 pb-4 pt-14 sm:pt-20 lg:py-20">
+      <section className="on-dark hero-sky relative overflow-hidden text-white">
+        <div className="wrap grid items-center lg:min-h-[min(calc(100svh-4rem),56rem)] lg:grid-cols-[minmax(0,29rem)_1fr]">
+          <div className="h-[min(76vw,30rem)] lg:hidden" />
+          <div className="pointer-events-none relative z-10 pb-16 pt-4 lg:py-20 [&_a]:pointer-events-auto">
             <h1 className="text-[clamp(2.5rem,6.2vw,4.4rem)]">{t("home.title")}</h1>
-            <p className="mt-6 max-w-[54ch] text-lg text-lilac">{t("home.lead")}</p>
+            <p className="mt-6 max-w-[40ch] text-lg text-lilac">{t("home.lead")}</p>
             <div className="mt-8 flex flex-wrap gap-3"><Link href="/mentors" className="btn btn-gold px-6 text-lg">{t("nav.find")}</Link><Link href="/become-a-mentor" className="btn btn-dark px-6 text-lg">{t("nav.become")}</Link></div>
           </div>
-          <div className="relative -mb-36 h-80 sm:h-[30rem] lg:mb-0 lg:h-full">
-            <Planet className="absolute left-1/2 top-1/2 w-[34rem] max-w-none -translate-x-1/2 -translate-y-1/2 sm:w-[44rem] lg:left-[58%] lg:w-[46rem]" />
-          </div>
         </div>
+        <Planet hint={t("home.planetHint")} pause={t("home.planetPause")} play={t("home.planetPlay")} className="left-1/2 top-[min(40vw,15.75rem)] w-[min(50vw,18.75rem)] -translate-x-1/2 -translate-y-1/2 lg:left-[71%] lg:top-1/2 lg:w-[clamp(20rem,34vw,34rem)]" />
       </section>
 
       <section className="wrap py-16 sm:py-20">

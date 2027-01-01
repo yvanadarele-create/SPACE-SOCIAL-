@@ -101,7 +101,10 @@
     "t4b": "Vous pouvez signaler, bloquer ou ouvrir un litige. C’est un administrateur qui décide, jamais un algorithme.",
     "guidelines": "Lire les règles de la communauté",
     "final": "Quelqu’un a déjà résolu le problème que vous rencontrez",
-    "finalBody": "Un seul compte permet d’apprendre et d’enseigner."
+    "finalBody": "Un seul compte permet d’apprendre et d’enseigner.",
+    "planetHint": "Glissez pour explorer",
+    "planetPause": "Mettre l’animation en pause",
+    "planetPlay": "Lancer l’animation"
   },
   "search": {
     "title": "Trouver un mentor",

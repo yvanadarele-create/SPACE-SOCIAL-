@@ -6,14 +6,17 @@ import { env } from "@/lib/env";
 /** Private by design: there is no public URL. Files are only served through /api/files after an access check. */
 type Storage = { put(key: string, body: Buffer, mime: string): Promise<void>; get(key: string): Promise<Buffer>; remove(key: string): Promise<void> };
 
+// `resolve`, not `join`: an absolute folder must be used as it is, not placed inside the build, which is replaced at every release.
+const inFolder = (key: string) => path.resolve(/* turbopackIgnore: true */ process.cwd(), env().STORAGE_LOCAL_DIR, key);
+
 const local: Storage = {
   async put(key, body) {
-    const file = path.join(/* turbopackIgnore: true */ process.cwd(), env().STORAGE_LOCAL_DIR, key);
+    const file = inFolder(key);
     await mkdir(path.dirname(file), { recursive: true });
     await writeFile(file, body, { mode: 0o600 });
   },
-  get: (key) => readFile(path.join(/* turbopackIgnore: true */ process.cwd(), env().STORAGE_LOCAL_DIR, key)),
-  remove: (key) => rm(path.join(/* turbopackIgnore: true */ process.cwd(), env().STORAGE_LOCAL_DIR, key), { force: true }),
+  get: (key) => readFile(inFolder(key)),
+  remove: (key) => rm(inFolder(key), { force: true }),
 };
 
 let client: S3Client | undefined;

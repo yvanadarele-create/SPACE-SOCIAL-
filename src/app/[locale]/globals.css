@@ -77,9 +77,14 @@
   dialog.modal::backdrop { background: rgb(23 17 47 / .6); }
 }
 
-/* One small moon travels along the ring. It is the only thing on the site that moves by itself. */
-.moon { offset-path: path("M 780 400 A 380 104 0 1 1 20 400 A 380 104 0 1 1 780 400"); offset-rotate: 0deg; animation: orbit 48s linear infinite; }
-@keyframes orbit { to { offset-distance: 100%; } }
+/* The homepage sky: the logo's near-black violet, meeting the header's colour at the top. */
+.hero-sky { background: radial-gradient(60rem 40rem at 72% 48%, #1b0a3c 0%, transparent 70%), linear-gradient(var(--color-cosmic) 0, #0a0520 9rem, #07031a 100%); }
+/* On wide screens the rings dim before they reach the words, however the planet is turned. */
+@media (min-width: 64rem) {
+  .planet-canvas { --text: calc(max(0px, (100vw - 74rem) / 2) + 2.5rem); mask-image: linear-gradient(to right, rgb(0 0 0 / .22) calc(var(--text) + 24rem), #000 calc(var(--text) + 33rem)); }
+}
+/* A sideways drag turns the planet; an up or down swipe still scrolls the page. */
+.planet-stage { touch-action: pan-y; }
 @keyframes rise { from { opacity: 0; transform: translateY(.75rem); } }
 .toast { animation: rise .25s ease-out; }
 @media (prefers-reduced-motion: reduce) {

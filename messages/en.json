@@ -101,7 +101,10 @@
     "t4b": "You can report, block or open a dispute. An administrator decides, never an algorithm.",
     "guidelines": "Read the Community Guidelines",
     "final": "Someone has already solved the problem you are facing",
-    "finalBody": "One account lets you learn and teach."
+    "finalBody": "One account lets you learn and teach.",
+    "planetHint": "Drag to explore",
+    "planetPause": "Pause the animation",
+    "planetPlay": "Play the animation"
   },
   "search": {
     "title": "Find a Mentor",

@@ -69,7 +69,7 @@ test("from two new accounts to a reviewed, paid session", async ({ browser, cont
     await mentor.goto(booking);
     await button(mentor, "Mark as completed").click();
     await mentor.getByRole("dialog").getByRole("button", { name: "Mark as completed" }).click();
-    await expect(mentor.getByText("Completed").first()).toBeVisible();
+    await expect(mentor.getByText("Completed", { exact: true }).first()).toBeVisible();
     await seeker.goto(booking);
     await seeker.getByRole("radio").nth(4).check();
     await seeker.getByLabel("What was useful?").fill("Clear method, I changed my prices the same day.");
