@@ -47,6 +47,8 @@ const schema = z.object({
   OPERATOR_NAME: opt,
   OPERATOR_ADDRESS: opt,
   CONTACT_EMAIL: opt,
+  /** Set by the demo seed script's instructions: shows a notice on every page that the profiles are invented. */
+  SHOW_DEMO_NOTICE: z.enum(["true", "false"]).default("false").transform((v) => v === "true"),
 });
 
 export type Env = z.infer<typeof schema>;
@@ -63,6 +65,7 @@ export function env(): Env {
   const problems: string[] = [];
   const providers = e.PAYMENT_PROVIDERS.split(",").map((p) => p.trim()).filter(Boolean);
   if (e.APP_ENV === "production") {
+    if (e.SHOW_DEMO_NOTICE) problems.push("demo data cannot be used in production");
     if (providers.includes("test")) problems.push("the test payment provider cannot run in production");
     if (!e.APP_URL.startsWith("https://")) problems.push("APP_URL must use https in production");
     if (e.EMAIL_PROVIDER === "log") problems.push("EMAIL_PROVIDER must send real email in production");

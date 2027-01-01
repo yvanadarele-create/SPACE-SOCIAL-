@@ -31,7 +31,6 @@ export async function refreshRating(tx: Executor, mentorId: string) {
 export const reviewsBy = (userId: string) => db.select({ r: rv, other: schema.profiles.displayName }).from(rv).innerJoin(schema.profiles, eq(schema.profiles.userId, rv.mentorId)).where(eq(rv.seekerId, userId)).orderBy(desc(rv.createdAt)).limit(100);
 export const reviewsFor = (userId: string) => db.select({ r: rv, other: schema.profiles.displayName }).from(rv).innerJoin(schema.profiles, eq(schema.profiles.userId, rv.seekerId)).where(eq(rv.mentorId, userId)).orderBy(desc(rv.createdAt)).limit(100);
 
-export const REPORT_REASONS = ["harassment", "threats", "fraud", "impersonation", "discrimination", "false_claims", "privacy", "other"] as const;
 
 /** The reported text is copied into the report. Administrators see that excerpt, not the whole conversation. */
 export async function createReport(actor: Actor, input: { targetType: "user" | "message" | "review"; targetId: string; reason: string; details?: string }) {

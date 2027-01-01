@@ -698,6 +698,7 @@
       "reschedule_accepted": "New time accepted",
       "reschedule_declined": "New time not accepted"
     },
+    "reasonLabel": "Reason",
     "expired": "The time passed before the session was confirmed.",
     "message": "Write to {name}",
     "formTitle": "Book a session",

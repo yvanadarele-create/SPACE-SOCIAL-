@@ -698,6 +698,7 @@
       "reschedule_accepted": "Nouvel horaire accepté",
       "reschedule_declined": "Nouvel horaire non retenu"
     },
+    "reasonLabel": "Motif",
     "expired": "L’horaire est passé avant la confirmation.",
     "message": "Écrire à {name}",
     "formTitle": "Réserver une séance",

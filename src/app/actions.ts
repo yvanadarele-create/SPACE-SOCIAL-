@@ -8,6 +8,7 @@ import { z } from "zod";
 import { LOCALES } from "@/i18n/messages";
 import { env } from "@/lib/env";
 import { CURRENCIES, toMinor } from "@/lib/money";
+import { REPORT_REASONS } from "@/lib/reasons";
 import { action } from "@/server/action";
 import { bookingAssistant, discoveryAssistant, onboardingAssistant, supportAssistant } from "@/server/ai/agents";
 import { auth } from "@/server/auth";
@@ -367,7 +368,7 @@ export const unblockUser = action("unblock", z.object({ userId: id }), async (d,
   refresh();
   return { message: "unblocked" };
 });
-export const report = action("report", z.object({ targetType: z.enum(["user", "message", "review"]), targetId: id, reason: z.enum(trust.REPORT_REASONS), details: maybe(1000) }), async (d, actor) => {
+export const report = action("report", z.object({ targetType: z.enum(["user", "message", "review"]), targetId: id, reason: z.enum(REPORT_REASONS), details: maybe(1000) }), async (d, actor) => {
   await trust.createReport(actor, d);
   return { message: "reportSent" };
 }, { limit: [10, HOUR] });

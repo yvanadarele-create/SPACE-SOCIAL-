@@ -29,7 +29,7 @@ export class BadSignature extends Error {}
 
 /** "t=…,v1=…" headers, as both Stripe and Paystack send them. */
 export function parseSignatureHeader(header: string | null): { timestamp: string; signatures: string[] } {
-  const parts = (header ?? "").split(",").map((p) => p.trim().split(/=(.*)/s));
+  const parts = (header ?? "").split(",").map((p) => p.trim().split(/=([\s\S]*)/));
   const timestamp = parts.find(([k]) => k === "t")?.[1] ?? "";
   const signatures = parts.filter(([k]) => k === "v1").map(([, v]) => v);
   if (!/^\d+$/.test(timestamp) || !signatures.length) throw new BadSignature("missing signature");

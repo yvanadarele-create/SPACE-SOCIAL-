@@ -1,0 +1,85 @@
+@import "tailwindcss";
+@import "@fontsource-variable/mona-sans/wdth.css";
+
+@theme {
+  --color-cosmic: #17112f;
+  --color-cosmic-2: #241b46;
+  --color-purple: #7045d8;
+  --color-purple-deep: #5a32bd;
+  --color-purple-soft: #ece6fb;
+  --color-lilac: #c9bbf2;
+  --color-gold: #d9b45b;
+  --color-gold-deep: #7d5c12;
+  --color-gold-soft: #fbf3df;
+  --color-emerald: #22a879;
+  --color-emerald-deep: #12694b;
+  --color-emerald-soft: #e0f5ec;
+  --color-fuchsia: #df55a6;
+  --color-fuchsia-deep: #a32270;
+  --color-fuchsia-soft: #fce8f3;
+  --color-paper: #f7f6fa;
+  --color-ink: #17112f;
+  --color-muted: #5b5470;
+  --color-line: #dedae8;
+  --font-sans: "Mona Sans Variable", system-ui, sans-serif;
+}
+
+@layer base {
+  html { -webkit-text-size-adjust: 100%; scroll-padding-top: 5rem; }
+  body { background: var(--color-paper); color: var(--color-ink); font-family: var(--font-sans); line-height: 1.55; overflow-wrap: break-word; }
+  /* The logo's wordmark is set wide, so headings use the widest cut of the same family as the text. */
+  h1, h2, h3, .wide { font-stretch: 116%; line-height: 1.12; text-wrap: balance; }
+  h1 { font-weight: 700; letter-spacing: -0.02em; }
+  h2, h3 { font-weight: 650; letter-spacing: -0.01em; }
+  p { text-wrap: pretty; }
+  button, summary, label:has(input), select { cursor: pointer; }
+  button:disabled { cursor: default; }
+  :focus-visible { outline: 3px solid var(--color-purple); outline-offset: 2px; border-radius: 4px; }
+  .on-dark :focus-visible { outline-color: var(--color-gold); }
+  ::selection { background: var(--color-gold); color: var(--color-cosmic); }
+}
+
+@layer components {
+  .wrap { width: 100%; max-width: 74rem; margin-inline: auto; padding-inline: clamp(1.25rem, 4vw, 2.5rem); }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 2.75rem; padding: .55rem 1.15rem; border-radius: .6rem; font-weight: 600; line-height: 1.25; text-align: center; transition: background-color .15s, border-color .15s; }
+  .btn:disabled { opacity: .6; }
+  .btn-primary { background: var(--color-purple); color: #fff; }
+  .btn-primary:hover:not(:disabled) { background: var(--color-purple-deep); }
+  .btn-gold { background: var(--color-gold); color: var(--color-cosmic); }
+  .btn-gold:hover:not(:disabled) { background: #e6c77a; }
+  .btn-plain { border: 1px solid #b9b2cb; color: var(--color-ink); background: #fff; }
+  .btn-plain:hover:not(:disabled) { border-color: var(--color-purple); color: var(--color-purple-deep); }
+  .btn-dark { border: 1px solid #6b5f95; color: #fff; }
+  .btn-dark:hover:not(:disabled) { border-color: #fff; }
+  .btn-danger { background: #a32270; color: #fff; }
+  .btn-danger:hover:not(:disabled) { background: #861a5b; }
+  .btn-quiet { min-height: 2.5rem; padding-inline: .6rem; color: var(--color-purple-deep); }
+  .btn-quiet:hover:not(:disabled) { background: var(--color-purple-soft); }
+  .btn-small { min-height: 2.25rem; padding: .35rem .8rem; font-size: .9rem; }
+  .link { color: var(--color-purple-deep); text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+  .link:hover { text-decoration-thickness: 2px; }
+  .input { width: 100%; min-height: 2.75rem; padding: .55rem .8rem; border: 1px solid #948cab; border-radius: .5rem; background: #fff; color: var(--color-ink); font: inherit; }
+  .input:focus-visible { outline-offset: 0; border-color: var(--color-purple); border-radius: .5rem; }
+  .input[aria-invalid="true"] { border-color: var(--color-fuchsia-deep); border-width: 2px; }
+  .sheet { background: #fff; border: 1px solid var(--color-line); border-radius: .9rem; }
+  .prose h2 { font-size: 1.35rem; margin: 2.2rem 0 .6rem; }
+  .prose h3 { font-size: 1.08rem; margin: 1.5rem 0 .4rem; }
+  .prose p, .prose ul, .prose ol { margin: .7rem 0; max-width: 70ch; }
+  .prose ul { list-style: disc; padding-left: 1.3rem; }
+  .prose ol { list-style: decimal; padding-left: 1.3rem; }
+  .prose li { margin: .3rem 0; }
+  .prose a { color: var(--color-purple-deep); text-decoration: underline; text-underline-offset: 3px; }
+  .prose table { border-collapse: collapse; width: 100%; margin: 1rem 0; font-size: .95rem; }
+  .prose th, .prose td { text-align: left; vertical-align: top; padding: .55rem .8rem .55rem 0; border-bottom: 1px solid var(--color-line); }
+  dialog.modal { margin: auto; width: min(34rem, calc(100vw - 2rem)); max-height: calc(100dvh - 2rem); overflow: auto; border: 0; border-radius: 1rem; padding: clamp(1.25rem, 4vw, 2rem); background: #fff; color: var(--color-ink); text-align: left; white-space: normal; font-size: 1rem; font-weight: 400; }
+  dialog.modal::backdrop { background: rgb(23 17 47 / .6); }
+}
+
+/* One small moon travels along the ring. It is the only thing on the site that moves by itself. */
+.moon { offset-path: path("M 780 400 A 380 104 0 1 1 20 400 A 380 104 0 1 1 780 400"); offset-rotate: 0deg; animation: orbit 48s linear infinite; }
+@keyframes orbit { to { offset-distance: 100%; } }
+@keyframes rise { from { opacity: 0; transform: translateY(.75rem); } }
+.toast { animation: rise .25s ease-out; }
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { animation: none !important; transition: none !important; }
+}
