@@ -21,7 +21,7 @@ export async function SiteHeader() {
   const actor = await getActor();
   const account = actor
     ? <Link href="/dashboard" className="btn btn-gold btn-small">{t("dashboard")}</Link>
-    : <><Link href="/sign-in" className="btn btn-dark btn-small">{t("signIn")}</Link><Link href="/sign-up" className="btn btn-gold btn-small max-sm:!hidden">{t("signUp")}</Link></>;
+    : <><Link href="/sign-in" className="btn btn-dark btn-small whitespace-nowrap">{t("signIn")}</Link><Link href="/sign-up" className="btn btn-gold btn-small whitespace-nowrap max-sm:!hidden">{t("signUp")}</Link></>;
   return (
     <header className="on-dark sticky top-0 z-40 bg-cosmic">
       <div className="wrap relative flex min-h-16 items-center gap-4">
