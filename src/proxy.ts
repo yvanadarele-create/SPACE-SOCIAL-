@@ -15,7 +15,13 @@ export default function proxy(req: NextRequest) {
   ].join("; ");
   req.headers.set("x-nonce", nonce);
   req.headers.set("content-security-policy", csp);
+  // A link into the other dashboard also brings the matching menu. Permissions are checked elsewhere.
+  const view = /^\/(?:fr\/)?(seeker|mentor)(?:\/|$)/.exec(req.nextUrl.pathname)?.[1];
+  req.headers.delete("x-space-view");
+  if (view) req.headers.set("x-space-view", view);
   const res = intl(req);
+  const prefetch = req.headers.has("next-router-prefetch") || req.headers.get("purpose") === "prefetch";
+  if (view && !prefetch) res.cookies.set("space_view", view, { httpOnly: true, sameSite: "lax", secure: req.nextUrl.protocol === "https:", path: "/", maxAge: 31_536_000 });
   res.headers.set("content-security-policy", csp);
   return res;
 }

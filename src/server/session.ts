@@ -30,7 +30,7 @@ export async function requireAdmin(): Promise<Actor | null> {
 }
 /** Which side of a two-role account the person is looking at. Only changes the menu, never the permissions. */
 export async function currentView(actor: Actor): Promise<"seeker" | "mentor"> {
-  const v = (await cookies()).get("space_view")?.value;
+  const v = (await headers()).get("x-space-view") ?? (await cookies()).get("space_view")?.value;
   return v === "mentor" && actor.roles.includes("mentor") ? "mentor" : "seeker";
 }
 /** The visitor's address as seen by our own proxy. Earlier entries in the header can be forged, so they are ignored. */

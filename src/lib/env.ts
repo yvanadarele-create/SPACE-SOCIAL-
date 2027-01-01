@@ -47,6 +47,8 @@ const schema = z.object({
   OPERATOR_NAME: opt,
   OPERATOR_ADDRESS: opt,
   CONTACT_EMAIL: opt,
+  /** Removes the "draft" note from the legal pages. Only for the day a lawyer has approved the texts. */
+  LEGAL_REVIEWED: z.enum(["true", "false"]).default("false"),
   /** Set by the demo seed script's instructions: shows a notice on every page that the profiles are invented. */
   SHOW_DEMO_NOTICE: z.enum(["true", "false"]).default("false").transform((v) => v === "true"),
 });
