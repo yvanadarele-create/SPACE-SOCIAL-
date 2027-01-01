@@ -28,7 +28,7 @@ export default async function Help() {
         <section id="requests" className="mt-14"><h2 className="text-2xl sm:text-3xl">{t("help.yours")}</h2>
           <ul className="mt-4 max-w-3xl space-y-4">{tickets.map((k) => (
             <li key={k.id} className="sheet p-5"><div className="flex flex-wrap items-center gap-3"><strong>{t(`contact.topics.${k.topic}` as "contact.topics.other")}</strong><span className="text-sm text-muted">{formatDate(k.createdAt, locale)}</span><Status value={k.status === "open" ? "open" : "completed"} label={t(k.status === "open" ? "help.waiting" : "help.answered")} /></div>
-              <p className="mt-2 whitespace-pre-line">{k.message}</p>{k.reply && <p className="mt-3 whitespace-pre-line border-l-4 border-emerald pl-4">{k.reply}</p>}</li>))}
+              <p className="mt-2 whitespace-pre-line">{k.message}</p>{k.reply && <p className="mt-3 whitespace-pre-line border-l-2 border-mint pl-4">{k.reply}</p>}</li>))}
           </ul>
         </section>
       )}

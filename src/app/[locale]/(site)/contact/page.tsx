@@ -9,5 +9,5 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 export default async function Contact() {
   const t = await getTranslations("contact");
-  return <PublicPage title={t("title")} lead={t("lead")}><p className="mb-8 max-w-xl border-l-4 border-fuchsia pl-4">{t("urgent")}</p><ContactForm /></PublicPage>;
+  return <PublicPage title={t("title")} lead={t("lead")}><p className="mb-8 max-w-xl border-l-2 border-rose pl-4">{t("urgent")}</p><ContactForm /></PublicPage>;
 }

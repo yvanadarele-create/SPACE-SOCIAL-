@@ -16,7 +16,7 @@ export default async function SignIn({ searchParams }: { searchParams: Query }) 
     <>
       <h1 className="text-4xl">{t("signIn")}</h1>
       <p className="mb-8 mt-3 text-muted">{t("new")} <Link href="/sign-up" className="link font-medium">{t("create")}</Link></p>
-      {one(q.reset) === "done" && <div className="mb-5" role="status"><Note tone="emerald">{t("resetDone")}</Note></div>}
+      {one(q.reset) === "done" && <div className="mb-5" role="status"><Note tone="mint">{t("resetDone")}</Note></div>}
       <ActionForm action={signIn} hidden={{ next: one(q.next) ?? "" }}>
         <Input name="email" type="email" inputMode="email" label={t("email")} autoComplete="email" />
         <Password name="password" label={t("password")} autoComplete="current-password" />

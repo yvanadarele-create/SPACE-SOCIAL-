@@ -15,7 +15,7 @@ export default function How() {
       <h2 className="text-2xl sm:text-3xl">{t("how.path")}</h2>
       <ol className="mt-6 grid gap-x-8 gap-y-8 md:grid-cols-4">
         {([1, 2, 3, 4] as const).map((n) => (
-          <li key={n} className="border-t-4 border-purple pt-4 nth-[4]:border-emerald"><h3 className="text-xl">{n}. {t(`how.p${n}`)}</h3><p className="mt-2 text-muted">{t(`how.p${n}b`)}</p></li>
+          <li key={n} className="border-t border-white/25 pt-4"><h3 className="text-xl">{n}. {t(`how.p${n}`)}</h3><p className="mt-2 text-muted">{t(`how.p${n}b`)}</p></li>
         ))}
       </ol>
       <div className="mt-16 grid gap-10 md:grid-cols-2 md:gap-16">

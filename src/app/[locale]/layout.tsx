@@ -4,11 +4,12 @@ import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
+import { Cosmos } from "@/components/cosmos";
 import { Toaster } from "@/components/form";
 import { isLocale, loadMessages } from "@/i18n/messages";
 import { env } from "@/lib/env";
 
-export const viewport: Viewport = { themeColor: "#17112f" };
+export const viewport: Viewport = { themeColor: "#000000", colorScheme: "dark" };
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("meta");
   return {
@@ -32,6 +33,7 @@ export default async function RootLayout({ children, params }: { children: React
     <html lang={locale}>
       <body>
         <NextIntlClientProvider messages={Object.fromEntries(CLIENT.map((k) => [k, all[k]])) as never}>
+          <Cosmos />
           {children}
           <Toaster close={t("close")} />
         </NextIntlClientProvider>

@@ -31,7 +31,7 @@ export function AvailabilityEditor({ initial, labels }: { initial: Omit<W, "key"
                     <input type="time" aria-label={`${day}, ${labels.start}`} value={w.start} onChange={(e) => change(w.key, { start: e.target.value })} className="input !w-36 !px-2.5" />
                     <span aria-hidden>–</span>
                     <input type="time" aria-label={`${day}, ${labels.end}`} value={w.end} onChange={(e) => change(w.key, { end: e.target.value })} className="input !w-36 !px-2.5" />
-                    <button type="button" aria-label={`${day}, ${labels.remove}`} onClick={() => setRows(rows.filter((x) => x.key !== w.key))} className="rounded-md p-2.5 text-muted hover:bg-paper hover:text-ink"><X aria-hidden className="size-5" /></button>
+                    <button type="button" aria-label={`${day}, ${labels.remove}`} onClick={() => setRows(rows.filter((x) => x.key !== w.key))} className="rounded-full p-2.5 text-muted hover:bg-white/5 hover:text-ink"><X aria-hidden className="size-5" /></button>
                   </div>
                 ))}
                 {!mine.length && <p className="text-muted sm:pt-2">{labels.closed}</p>}

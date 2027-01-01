@@ -22,7 +22,7 @@ export function SlotPicker({ slots, tz, value, onPick, name = "startsAt" }: { sl
   if (!slots.length) return <p className="text-muted">{t("noTimes")}</p>;
   const visible = all ? days : days.slice(0, 7);
   if (shownDay && !visible.includes(shownDay)) visible.push(shownDay);
-  const chip = "relative rounded-lg border border-[#b9b2cb] bg-white px-3 py-2 text-center has-checked:border-purple has-checked:bg-purple has-checked:font-semibold has-checked:text-white has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-purple";
+  const chip = "relative rounded-full border transition-colors hover:border-white/35 border-white/15 bg-white/5 px-3 py-2 text-center has-checked:border-snow has-checked:bg-snow has-checked:font-semibold has-checked:text-black has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-violet";
   return (
     <div className="space-y-4">
       <fieldset>
@@ -47,8 +47,8 @@ export function BookingAssistant({ mentorId, tz, onPick }: { mentorId: string; t
   const t = useTranslations("ai"), locale = useLocale();
   const [a, setA] = useState<{ slots: string[]; exact: boolean } | null>(null);
   return (
-    <details className="rounded-lg bg-paper px-4 py-3">
-      <summary className="font-medium text-purple-deep">{t("booking")}</summary>
+    <details className="rounded-2xl bg-white/5 px-4 py-3">
+      <summary className="font-medium text-violet">{t("booking")}</summary>
       <ActionForm action={askBooking} hidden={{ mentorId, timezone: tz }} onSuccess={(d) => setA(d as never)} className="mt-3 space-y-3"><Input name="question" label={t("booking")} hint={t("bookingHint")} maxLength={500} /><Submit className="btn btn-plain btn-small">{t("findTime")}</Submit></ActionForm>
       {a && (
         <AiAnswer provider="rules">

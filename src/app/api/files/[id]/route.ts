@@ -19,7 +19,8 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
       },
     });
   } catch (e) {
-    if (e instanceof AppError) return new Response(null, { status: 404 });
+    // A file that storage no longer has is "not found" too.
+    if (e instanceof AppError || ["ENOENT", "NoSuchKey"].some((n) => n === (e as NodeJS.ErrnoException).code || n === (e as Error).name)) return new Response(null, { status: 404 });
     throw e;
   }
 }

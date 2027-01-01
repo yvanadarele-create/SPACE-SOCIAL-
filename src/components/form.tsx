@@ -18,8 +18,8 @@ export function toast(text: string) {
 export function Toaster({ close }: { close: string }) {
   const t = useSyncExternalStore((l) => { listeners.add(l); return () => listeners.delete(l); }, () => current, () => null);
   return (
-    <div role="status" className="pointer-events-none fixed inset-x-4 bottom-4 z-50 flex justify-center">
-      {t && <div key={t.at} className="toast pointer-events-auto flex items-center gap-3 rounded-xl bg-cosmic py-2 pl-5 pr-2 font-medium text-white shadow-lg">{t.text}<button type="button" aria-label={close} onClick={() => { current = null; emit(); }} className="rounded-md p-2 hover:bg-cosmic-2"><X aria-hidden className="size-4" /></button></div>}
+    <div role="status" className="pointer-events-none fixed inset-x-4 bottom-24 lg:bottom-6 z-50 flex justify-center">
+      {t && <div key={t.at} className="toast pointer-events-auto flex items-center gap-3 glass-solid rounded-full py-2 pl-5 pr-2 font-medium text-white shadow-lg">{t.text}<button type="button" aria-label={close} onClick={() => { current = null; emit(); }} className="rounded-full p-2 hover:bg-white/10"><X aria-hidden className="size-4" /></button></div>}
     </div>
   );
 }
@@ -38,7 +38,7 @@ export function Modal({ trigger, title, children, className = "btn btn-plain", t
       <dialog ref={ref} className="modal" aria-labelledby={id} onClose={() => setOpen(false)} onClick={(e) => { if (e.target === ref.current) ref.current?.close(); }}>
         <div className="mb-4 flex items-start justify-between gap-4">
           <h2 id={id} className="text-2xl">{title}</h2>
-          <button type="button" aria-label={t("close")} onClick={() => ref.current?.close()} className="-mr-2 -mt-1 rounded-md p-2 hover:bg-paper"><X aria-hidden className="size-5" /></button>
+          <button type="button" aria-label={t("close")} onClick={() => ref.current?.close()} className="-mr-2 -mt-1 rounded-full p-2 hover:bg-white/10"><X aria-hidden className="size-5" /></button>
         </div>
         <ModalContext value={() => ref.current?.close()}>{open && children}</ModalContext>
       </dialog>
@@ -91,7 +91,7 @@ export function ActionForm({ action, children, className = "space-y-5", hidden, 
       startTransition(() => dispatch(fd));
     }}>
       {hidden && Object.entries(hidden).map(([k, v]) => <input key={k} type="hidden" name={k} value={v} />)}
-      {!state.ok && state.message && <p role="alert" tabIndex={-1} data-form-error className="rounded-lg bg-fuchsia-soft px-4 py-3 font-medium text-fuchsia-deep">{state.message}</p>}
+      {!state.ok && state.message && <p role="alert" tabIndex={-1} data-form-error className="rounded-2xl bg-rose-soft px-4 py-3 font-medium text-rose">{state.message}</p>}
       <FormContext value={{ fields: state.ok ? {} : (state.fields ?? {}), pending }}>{children}</FormContext>
     </form>
   );
@@ -116,7 +116,7 @@ function Wrap({ id, label, hint, optional, error, className = "", children }: Om
       <label htmlFor={id} className="mb-1.5 block font-medium">{label}{optional && <span className="font-normal text-muted"> ({t("optional")})</span>}</label>
       {children}
       {hint && <p id={`${id}-h`} className="mt-1.5 text-sm text-muted">{hint}</p>}
-      {error && <p id={`${id}-e`} className="mt-1.5 text-sm font-medium text-fuchsia-deep">{error}</p>}
+      {error && <p id={`${id}-e`} className="mt-1.5 text-sm font-medium text-rose">{error}</p>}
     </div>
   );
 }
@@ -153,7 +153,7 @@ export function Check({ name, label, hint, defaultChecked }: { name: string; lab
     <div>
       <label className="flex items-start gap-3"><input {...f.aria} type="checkbox" name={name} defaultChecked={defaultChecked} className="mt-1 size-5 shrink-0 accent-purple" /><span>{label}</span></label>
       {hint && <p id={`${f.id}-h`} className="ml-8 mt-1 text-sm text-muted">{hint}</p>}
-      {f.error && <p id={`${f.id}-e`} className="ml-8 mt-1 text-sm font-medium text-fuchsia-deep">{f.error}</p>}
+      {f.error && <p id={`${f.id}-e`} className="ml-8 mt-1 text-sm font-medium text-rose">{f.error}</p>}
     </div>
   );
 }
@@ -166,13 +166,13 @@ export function Choices({ name, legend, hint, options, defaultValue = [], type =
       <legend className="mb-2 font-medium">{legend}{optional && <span className="font-normal text-muted"> ({t("optional")})</span>}</legend>
       <div className="flex flex-wrap gap-2">
         {options.map((o) => (
-          <label key={o.value} className="relative rounded-lg border border-[#b9b2cb] bg-white px-3.5 py-2 has-checked:border-purple has-checked:bg-purple-soft has-checked:font-semibold has-checked:text-purple-deep has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-purple">
+          <label key={o.value} className="relative rounded-full border transition-colors hover:border-white/35 border-white/15 bg-white/5 px-3.5 py-2 has-checked:border-violet has-checked:bg-purple-soft has-checked:font-semibold has-checked:text-snow has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-violet">
             <input type={type} name={type === "checkbox" ? `${name}[]` : name} value={o.value} defaultChecked={defaultValue.includes(o.value)} aria-invalid={!!f.error} className="absolute inset-0 opacity-0" />{o.label}
           </label>
         ))}
       </div>
       {hint && <p id={`${f.id}-h`} className="mt-1.5 text-sm text-muted">{hint}</p>}
-      {f.error && <p id={`${f.id}-e`} className="mt-1.5 text-sm font-medium text-fuchsia-deep">{f.error}</p>}
+      {f.error && <p id={`${f.id}-e`} className="mt-1.5 text-sm font-medium text-rose">{f.error}</p>}
     </fieldset>
   );
 }

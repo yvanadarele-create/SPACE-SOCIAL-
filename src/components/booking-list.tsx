@@ -13,10 +13,10 @@ export function BookingList({ rows, as, tz, actions }: { rows: BookingRow[]; as:
       {rows.map((r) => {
         const name = as === "seeker" ? r.mentorName : r.seekerName;
         return (
-          <li key={r.b.id} className="relative flex flex-wrap items-center gap-x-4 gap-y-3 border-b border-line px-5 py-4 last:border-0 hover:bg-[#fbfaff]">
+          <li key={r.b.id} className="relative flex flex-wrap items-center gap-x-4 gap-y-3 border-b border-line px-5 py-4 last:border-0 hover:bg-white/[.04]">
             <Avatar name={name} fileId={as === "seeker" ? r.mentorAvatar : r.seekerAvatar} size={44} />
             <div className="min-w-0 flex-1 basis-48">
-              <Link href={`/bookings/${r.b.id}`} className="font-semibold after:absolute after:inset-0 hover:text-purple-deep">{name}</Link>
+              <Link href={`/bookings/${r.b.id}`} className="font-semibold after:absolute after:inset-0 hover:text-violet">{name}</Link>
               <p className="text-muted">{formatDateTime(r.b.startsAt, locale, tz)}</p>
               {actions && <p className="mt-1 line-clamp-2 max-w-[60ch]">{r.b.description}</p>}
             </div>

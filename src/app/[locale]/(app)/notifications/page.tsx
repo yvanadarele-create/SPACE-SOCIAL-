@@ -16,8 +16,8 @@ export default async function Notifications() {
       {rows.length ? <ul className="sheet overflow-hidden">{rows.map((n) => {
         const text = t(`notify.${n.type}` as "notify.booking_requested", { name: n.params.name ?? "", topic: n.params.topic ?? "" } as never);
         return (
-          <li key={n.id} className="relative flex flex-wrap items-center gap-x-4 gap-y-1 border-b border-line px-5 py-4 last:border-0 hover:bg-[#fbfaff]">
-            <div className="flex-1 basis-60">{n.href ? <Link href={n.href} className={`after:absolute after:inset-0 hover:text-purple-deep ${n.readAt ? "" : "font-semibold"}`}>{text}</Link> : text}</div>{!n.readAt && <Badge tone="fuchsia">{t("notif.unread")}</Badge>}<span className="text-sm text-muted">{formatShort(n.createdAt, locale, actor.timezone)}</span>
+          <li key={n.id} className="relative flex flex-wrap items-center gap-x-4 gap-y-1 border-b border-line px-5 py-4 last:border-0 hover:bg-white/[.04]">
+            <div className="flex-1 basis-60">{n.href ? <Link href={n.href} className={`after:absolute after:inset-0 hover:text-violet ${n.readAt ? "" : "font-semibold"}`}>{text}</Link> : text}</div>{!n.readAt && <Badge tone="rose">{t("notif.unread")}</Badge>}<span className="text-sm text-muted">{formatShort(n.createdAt, locale, actor.timezone)}</span>
           </li>);
       })}</ul> : <Empty title={t("notif.empty")}>{t("notif.emptyBody")}</Empty>}
     </>

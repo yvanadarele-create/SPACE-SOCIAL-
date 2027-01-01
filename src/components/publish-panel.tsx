@@ -17,16 +17,16 @@ export function PublishPanel({ w, needsReview }: { w: Workspace; needsReview: bo
       <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
         <div className="flex-1 basis-72">
           <h2 className="text-xl">{t("completion", { n: w.completion })}</h2>
-          <div aria-hidden className="mt-3 h-2 max-w-sm overflow-hidden rounded-full bg-lilac"><div className="h-full rounded-full bg-purple" style={{ width: `${w.completion}%` }} /></div>
+          <div aria-hidden className="mt-3 h-2 max-w-sm overflow-hidden rounded-full bg-white/10"><div className="h-full rounded-full bg-purple" style={{ width: `${w.completion}%` }} /></div>
           <p className="mt-3">{t(`state.${state}`)}</p>
-          {state === "rejected" && w.profile.applicationNote && <p className="mt-2 border-l-4 border-gold pl-3"><strong className="block">{t("adminNote")}</strong><span className="whitespace-pre-line">{w.profile.applicationNote}</span></p>}
+          {state === "rejected" && w.profile.applicationNote && <p className="mt-2 border-l-2 border-violet pl-3"><strong className="block">{t("adminNote")}</strong><span className="whitespace-pre-line">{w.profile.applicationNote}</span></p>}
         </div>
         <div className="flex flex-wrap gap-2">
           {state === "published" ? <><Link href={`/mentors/${w.profile.slug}`} className="btn btn-plain">{t("viewPublic")}</Link><Confirm action={unpublishProfile} trigger={t("hide")} title={t("hideConfirm")} body={t("hideBody")} confirm={t("hide")} className="btn btn-quiet" /></>
             : w.canPublish && state !== "submitted" ? <ActionForm action={publishProfile} className=""><Submit>{t(state === "hidden" || !needsReview ? "publish" : "submit")}</Submit></ActionForm> : null}
         </div>
       </div>
-      {w.missing.length > 0 && <><h3 className="mt-5 text-base">{t(w.canPublish || state === "published" ? "improve" : "missing")}</h3><ul className="mt-2 flex flex-wrap gap-2">{w.missing.map((m) => <li key={m}><Link href={HREF[m] ?? "/mentor/profile#basics"}><Badge tone="gold">{t(`step.${m}`)}</Badge></Link></li>)}</ul></>}
+      {w.missing.length > 0 && <><h3 className="mt-5 text-base">{t(w.canPublish || state === "published" ? "improve" : "missing")}</h3><ul className="mt-2 flex flex-wrap gap-2">{w.missing.map((m) => <li key={m}><Link href={HREF[m] ?? "/mentor/profile#basics"}><Badge tone="sky">{t(`step.${m}`)}</Badge></Link></li>)}</ul></>}
     </section>
   );
 }

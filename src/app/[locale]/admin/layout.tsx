@@ -14,5 +14,5 @@ export default async function AdminLayout({ children }: { children: ReactNode })
   const [t, n, { queues }] = await Promise.all([getTranslations(), unreadNotifications(actor.id), overview(actor)]);
   const KEYS = ["applications", "verification", "reports", "disputes", "users", "bookings", "transactions", "categories", "privacy", "support", "audit"] as const;
   const items = [{ href: "/admin", label: t("admin.overview"), exact: true }, ...KEYS.map((k) => ({ href: `/admin/${k}`, label: t(`admin.${k}`), count: (queues as Record<string, number>)[k] }))];
-  return <Shell title={t("admin.title")} items={items} unread={n} extra={<Link href="/dashboard" className="flex items-center rounded-lg px-3 py-2.5 font-medium text-lilac hover:bg-cosmic-2 hover:text-white">{t("nav.dashboard")}</Link>}>{children}</Shell>;
+  return <Shell title={t("admin.title")} items={items} unread={n} extra={<Link href="/dashboard" className="flex items-center rounded-2xl px-3 py-2.5 font-medium text-soft hover:bg-white/10 hover:text-white">{t("nav.dashboard")}</Link>}>{children}</Shell>;
 }

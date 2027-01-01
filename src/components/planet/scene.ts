@@ -17,7 +17,8 @@ const layered = { transparent: true, depthWrite: false, side: DoubleSide, blendi
 
 export type Frame = { width: number; height: number; x: number; y: number; radius: number };
 
-export function createPlanet(canvas: HTMLCanvasElement) {
+/** `sky: false` leaves out the stars and the clouds, for the app icon. */
+export function createPlanet(canvas: HTMLCanvasElement, { sky: stars = true } = {}) {
   const renderer = new WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: "high-performance", failIfMajorPerformanceCaveat: false });
   renderer.setClearColor(0, 0);
   const scene = new Scene(), camera = new PerspectiveCamera(30, 1, 0.1, 60);
@@ -70,10 +71,10 @@ export function createPlanet(canvas: HTMLCanvasElement) {
   // The sky turns less than the planet, and the far stars less than the near ones.
   const sky = (spread: number, z: number) => (r: () => number): [number, number, number] => [(r() - 0.5) * spread * 1.9, (r() - 0.5) * spread, z - r() * 3];
   const far = points(420, 23, sky(17, -7), (r) => 2.2 + 2.6 * r() ** 4, false, 1.5), near = points(60, 37, sky(12, -2.5), (r) => 3.5 + 7 * r() ** 4, false, 1.2);
-  scene.add(far, near);
+  if (stars) scene.add(far, near);
 
   const glow = new Mesh(new PlaneGeometry(8, 8), new ShaderMaterial({ ...additive, vertexShader: ringVertex, fragmentShader: glowFragment }));
-  glow.renderOrder = -1; scene.add(glow);
+  glow.renderOrder = -1; if (stars) scene.add(glow);
 
   const turn = new Matrix4();
   return {

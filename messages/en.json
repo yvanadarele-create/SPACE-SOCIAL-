@@ -57,7 +57,15 @@
     "admin": "Administration",
     "site": "Public site",
     "legal": "Legal",
-    "platform": "Space Social"
+    "platform": "Space Social",
+    "quick": "Main sections",
+    "tabs": {
+      "home": "Home",
+      "messages": "Messages",
+      "requests": "Requests",
+      "discover": "Discover",
+      "sessions": "Sessions"
+    }
   },
   "footer": {
     "line": "A marketplace for human knowledge and experience.",

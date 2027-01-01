@@ -16,7 +16,7 @@ export default async function TestCheckout({ params }: { params: Promise<{ ref: 
   const p = await orNotFound(getTestPayment(actor, ref));
   return (
     <>
-      <PageTitle title={t("testTitle")} /><Note tone="gold">{t("testBody")}</Note>
+      <PageTitle title={t("testTitle")} /><Note tone="sky">{t("testBody")}</Note>
       <p className="wide my-8 text-4xl font-bold">{formatMoney(p.amountMinor, p.currency, locale)}</p>
       <ActionForm action={simulatePayment} hidden={{ reference: ref }} className="flex flex-wrap gap-2"><Submit name="outcome" value="succeeded">{t("testOk")}</Submit><Submit name="outcome" value="failed" className="btn btn-plain">{t("testFail")}</Submit></ActionForm>
     </>

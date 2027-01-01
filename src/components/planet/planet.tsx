@@ -116,7 +116,7 @@ export function Planet({ hint, pause, play, className = "" }: { hint: string; pa
         <img src="/brand/planet.webp" alt="" width={1200} height={1200} draggable={false} fetchPriority="high" className={`pointer-events-none absolute left-1/2 top-1/2 w-[240%] max-w-none -translate-x-1/2 -translate-y-1/2 transition-opacity duration-700 ${live ? "opacity-0" : ""}`} />
       </div>
       {live && (
-        <div className="absolute right-3 top-[calc(min(76vw,30rem)-3rem)] z-10 flex min-h-11 items-center rounded-full bg-[#0a0520]/80 text-sm text-lilac lg:bottom-5 lg:right-6 lg:top-auto">
+        <div className="absolute right-3 top-[calc(min(76vw,30rem)+1.25rem)] z-10 flex min-h-11 items-center rounded-full glass text-sm text-soft lg:bottom-5 lg:right-6 lg:top-auto">
           <span className={`pl-4 ${ambient ? "" : "pr-4"}`}>{hint}</span>
           {ambient && <button type="button" onClick={toggle} aria-label={playing ? pause : play} title={playing ? pause : play} className="flex size-11 items-center justify-center rounded-full hover:text-white">{playing ? <Pause aria-hidden size={18} /> : <Play aria-hidden size={18} />}</button>}
         </div>

@@ -38,10 +38,10 @@ export default async function BookingPage({ params, searchParams }: { params: Pr
     <>
       <PageTitle title={t("booking.title", { name: other })} lead={<Status value={b.status} label={t(`booking.status.${b.status}`)} />} />
       <div className="mb-8 space-y-4 empty:hidden" role="status">
-        {one(q.new) && b.status === "requested" && <Note tone="emerald">{t("booking.new", { name: other })}</Note>}
-        {waiting && <><Note tone="gold">{t("booking.returnPending")}</Note><RefreshFor /></>}
-        {returned && b.status === "confirmed" && b.paymentStatus === "paid" && <Note tone="emerald">{t("booking.returnPaid")}</Note>}
-        {returned && b.paymentStatus === "failed" && <Note tone="fuchsia">{t("booking.returnFailed")}</Note>}
+        {one(q.new) && b.status === "requested" && <Note tone="mint">{t("booking.new", { name: other })}</Note>}
+        {waiting && <><Note tone="sky">{t("booking.returnPending")}</Note><RefreshFor /></>}
+        {returned && b.status === "confirmed" && b.paymentStatus === "paid" && <Note tone="mint">{t("booking.returnPaid")}</Note>}
+        {returned && b.paymentStatus === "failed" && <Note tone="rose">{t("booking.returnFailed")}</Note>}
       </div>
 
       {b.status === "requested" && role === "mentor" && live && <div className="mb-8 flex flex-wrap gap-2"><RequestActions id={b.id} /></div>}
@@ -114,7 +114,7 @@ export default async function BookingPage({ params, searchParams }: { params: Pr
       </div>
 
       <Section title={t("booking.history")} sheet={false}>
-        <ol className="space-y-3 border-l-2 border-lilac pl-5">{events.map((e) => <li key={e.id} className="relative before:absolute before:-left-[1.6rem] before:top-2 before:size-2.5 before:rounded-full before:bg-purple"><span className="font-medium">{t(`booking.event.${e.event}` as "booking.event.requested")}</span> <span className="text-sm text-muted">{when(e.createdAt)}</span></li>)}</ol>
+        <ol className="space-y-3 border-l-2 border-white/20 pl-5">{events.map((e) => <li key={e.id} className="relative before:absolute before:-left-[1.6rem] before:top-2 before:size-2.5 before:rounded-full before:bg-purple"><span className="font-medium">{t(`booking.event.${e.event}` as "booking.event.requested")}</span> <span className="text-sm text-muted">{when(e.createdAt)}</span></li>)}</ol>
       </Section>
     </>
   );

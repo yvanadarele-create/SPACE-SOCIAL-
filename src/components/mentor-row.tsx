@@ -13,16 +13,16 @@ export function Price({ mentor: m }: { mentor: Pick<MentorCard, "priceMinor" | "
 export function MentorRow({ mentor: m, reasons, aside }: { mentor: MentorCard; reasons?: Reason[]; aside?: ReactNode }) {
   const t = useTranslations();
   return (
-    <li className="relative grid grid-cols-[auto_1fr] gap-x-4 gap-y-3 border-b border-line px-5 py-5 last:border-0 hover:bg-[#fbfaff] sm:grid-cols-[auto_1fr_auto] sm:px-6">
+    <li className="relative grid grid-cols-[auto_1fr] gap-x-4 gap-y-3 border-b border-line px-5 py-5 last:border-0 hover:bg-white/[.04] sm:grid-cols-[auto_1fr_auto] sm:px-6">
       <Avatar name={m.name} fileId={m.avatarFileId} size={64} />
       <div className="min-w-0">
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-          <h3 className="text-lg"><Link href={`/mentors/${m.slug}`} className="after:absolute after:inset-0 hover:text-purple-deep">{m.name}</Link></h3>
+          <h3 className="text-lg"><Link href={`/mentors/${m.slug}`} className="after:absolute after:inset-0 hover:text-violet">{m.name}</Link></h3>
           {m.verified && <Verified label={t("mentor.verified")} />}
         </div>
         <p className="mt-0.5">{m.headline}</p>
         {m.skills.length > 0 && <p className="mt-1.5 text-sm text-muted">{m.skills.slice(0, 5).join(", ")}</p>}
-        {reasons && reasons.length > 0 && <div className="mt-2 text-sm"><span className="font-semibold">{t("mentor.why")}</span><ul className="mt-0.5 list-inside list-disc text-muted marker:text-gold">{reasons.map((r) => <li key={r}>{t(`reason.${r}`)}</li>)}</ul></div>}
+        {reasons && reasons.length > 0 && <div className="mt-2 text-sm"><span className="font-semibold">{t("mentor.why")}</span><ul className="mt-0.5 list-inside list-disc text-muted marker:text-violet">{reasons.map((r) => <li key={r}>{t(`reason.${r}`)}</li>)}</ul></div>}
       </div>
       <div className="col-start-2 flex flex-wrap items-baseline gap-x-5 gap-y-1 sm:col-start-3 sm:flex-col sm:items-end">
         <p><Price mentor={m} /></p>

@@ -31,7 +31,7 @@ export default async function Become() {
       <div className="mt-16 grid gap-12 lg:grid-cols-[1fr_1.2fr] lg:gap-20">
         <div className="space-y-12">
           <section><h2 className="text-2xl">{t("become.who")}</h2><p className="mt-3 max-w-[60ch]">{t("become.whoBody")}</p></section>
-          <section><h2 className="text-2xl">{t("become.money")}</h2><p className="mt-3 max-w-[60ch]">{t("become.moneyBody", { fee: bps / 100, days: HOLD_DAYS })}</p><p className="mt-3 border-l-4 border-gold pl-4">{t("become.example", { price: money(price), fee: money(fee), net: money(price - fee) })}</p></section>
+          <section><h2 className="text-2xl">{t("become.money")}</h2><p className="mt-3 max-w-[60ch]">{t("become.moneyBody", { fee: bps / 100, days: HOLD_DAYS })}</p><p className="mt-3 border-l-2 border-violet pl-4">{t("become.example", { price: money(price), fee: money(fee), net: money(price - fee) })}</p></section>
         </div>
         <section><h2 className="text-2xl">{t("become.steps")}</h2><ol className="mt-4">{([1, 2, 3] as const).map((n) => <li key={n} className="border-t border-line py-5"><h3 className="text-lg">{n}. {t(`become.b${n}`)}</h3><p className="mt-1 max-w-[55ch] text-muted">{t(`become.b${n}b`)}</p></li>)}</ol></section>
       </div>

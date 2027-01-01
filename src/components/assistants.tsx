@@ -14,8 +14,8 @@ import { MentorList, MentorRow } from "./mentor-row";
 export function AiAnswer({ provider, children }: { provider: string; children: ReactNode }) {
   const t = useTranslations("ai");
   return (
-    <div role="status" className="mt-5 border-l-4 border-gold pl-4">
-      <p className="mb-3 text-sm text-muted"><Sparkles aria-hidden className="mr-1 inline size-4 text-gold-deep" /><strong className="text-ink">{t("label")}.</strong> {t("notHuman")} {provider === "rules" ? t("byRules") : t("byModel")}</p>
+    <div role="status" className="mt-5 border-l-2 border-violet pl-4">
+      <p className="mb-3 text-sm text-muted"><Sparkles aria-hidden className="mr-1 inline size-4 text-sky" /><strong className="text-ink">{t("label")}.</strong> {t("notHuman")} {provider === "rules" ? t("byRules") : t("byModel")}</p>
       {children}
     </div>
   );
@@ -73,7 +73,7 @@ export function OnboardingAssistant({ steps }: { steps: Record<string, string> }
           {a.missing.length > 0 && <><h3 className="text-base">{t("missing")}</h3><ul className="mb-3 list-inside list-disc">{a.missing.map((m) => <li key={m}>{steps[m]}</li>)}</ul></>}
           {a.tips.length > 0 && <><h3 className="text-base">{t("tips")}</h3><ul className="mb-3 list-inside list-disc">{a.tips.map((m) => <li key={m}>{t(`tip.${m}` as never)}</li>)}</ul></>}
           {!a.missing.length && !a.tips.length && <p>{t("complete")}</p>}
-          {a.draft && <><h3 className="text-base">{t("draft")}</h3><p className="my-2 whitespace-pre-line rounded-lg bg-paper p-3">{a.draft}</p>
+          {a.draft && <><h3 className="text-base">{t("draft")}</h3><p className="my-2 whitespace-pre-line rounded-2xl bg-white/5 p-3">{a.draft}</p>
             <button type="button" className="btn btn-plain btn-small" onClick={() => { const el = document.getElementById("bio") as HTMLTextAreaElement | null; if (el) { el.value = a.draft!; setCopied(true); el.focus(); } }}>{t("useDraft")}</button>{copied && <p role="status" className="mt-2 text-sm font-medium">{t("copied")}</p>}</>}
         </AiAnswer>
       )}

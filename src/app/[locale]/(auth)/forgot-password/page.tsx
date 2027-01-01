@@ -11,7 +11,7 @@ export default async function Forgot() {
   return (
     <>
       <h1 className="text-4xl">{t("auth.forgotTitle")}</h1><p className="mb-8 mt-3 text-muted">{t("auth.forgotBody")}</p>
-      <ActionForm action={forgotPassword} sent={<Note tone="emerald">{t("done.resetSent")}</Note>}><Input name="email" type="email" inputMode="email" label={t("auth.email")} autoComplete="email" /><Submit className="btn btn-primary w-full">{t("auth.sendLink")}</Submit></ActionForm>
+      <ActionForm action={forgotPassword} sent={<Note tone="mint">{t("done.resetSent")}</Note>}><Input name="email" type="email" inputMode="email" label={t("auth.email")} autoComplete="email" /><Submit className="btn btn-primary w-full">{t("auth.sendLink")}</Submit></ActionForm>
     </>
   );
 }

@@ -57,7 +57,15 @@
     "admin": "Administration",
     "site": "Site public",
     "legal": "Mentions légales",
-    "platform": "Space Social"
+    "platform": "Space Social",
+    "quick": "Sections principales",
+    "tabs": {
+      "home": "Accueil",
+      "messages": "Messages",
+      "requests": "Demandes",
+      "discover": "Découvrir",
+      "sessions": "Séances"
+    }
   },
   "footer": {
     "line": "Une place de marché du savoir et de l’expérience humaine.",

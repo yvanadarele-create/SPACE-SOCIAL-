@@ -17,7 +17,7 @@ export default async function Applications() {
       <PageTitle title={t("applications")} />
       {full.length ? full.map(({ m, name, country, w }) => (
         <Section key={m.userId}>
-          <h2 className="text-xl"><Link href={`/admin/users/${m.userId}`} className="hover:text-purple-deep">{name}</Link></h2>
+          <h2 className="text-xl"><Link href={`/admin/users/${m.userId}`} className="hover:text-violet">{name}</Link></h2>
           <p className="text-muted">{[country, m.submittedAt && t("submittedOn", { date: formatDate(m.submittedAt, locale, tz) })].filter(Boolean).join(", ")}</p>
           <p className="mt-3 text-lg font-medium">{m.headline}</p><p className="mt-2 max-w-[70ch] whitespace-pre-line">{m.bio}</p>
           <p className="mt-3">{w.skills.map((s) => s.name).join(", ")}</p>
