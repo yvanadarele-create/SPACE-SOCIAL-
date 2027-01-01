@@ -57,8 +57,8 @@ const FormContext = createContext<{ fields: Record<string, string>; pending: boo
 export type FormAction = (prev: FormState, fd: FormData) => Promise<FormState>;
 
 /** Shows progress, field errors and the result. What was typed stays in place when something has to be corrected. */
-export function ActionForm({ action, children, className = "space-y-5", hidden, resetOnSuccess = false, onSuccess, sent, label }: {
-  action: FormAction; children: ReactNode; className?: string; hidden?: Record<string, string>; resetOnSuccess?: boolean; onSuccess?: (data: unknown) => void; sent?: ReactNode; label?: string;
+export function ActionForm({ action, children, className = "space-y-5", hidden, resetOnSuccess = false, onSuccess, sent, label, keepOpen = false }: {
+  action: FormAction; children: ReactNode; className?: string; hidden?: Record<string, string>; resetOnSuccess?: boolean; onSuccess?: (data: unknown) => void; sent?: ReactNode; label?: string; /** Leaves the surrounding dialog open, for a form that shows its answer there. */ keepOpen?: boolean;
 }) {
   // Confirmed here and not in the effect below: a form that disappears with its success ("Accept") never runs that effect.
   const [state, dispatch, pending] = useActionState(async (prev: FormState, fd: FormData) => {
@@ -75,7 +75,7 @@ export function ActionForm({ action, children, className = "space-y-5", hidden, 
     if (state.ok) {
       if (resetOnSuccess) form.current?.reset();
       success.current?.(state.data);
-      close?.();
+      if (!keepOpen) close?.();
     } else {
       const first = form.current?.querySelector<HTMLElement>('[aria-invalid="true"]');
       (first ?? form.current?.querySelector<HTMLElement>("[data-form-error]"))?.focus();

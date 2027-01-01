@@ -1,6 +1,5 @@
-import { execSync } from "node:child_process";
 import { expect, test } from "@playwright/test";
-import { button, healthy, PASSWORD, signUp, sql, visitor } from "./helpers";
+import { applyAsMentor, approve, button, healthy, newAdmin, PASSWORD, pay, request, signUp, sql, visitor } from "./helpers";
 
 /** The whole marketplace, by clicking only. The single shortcut is time: the session is moved to yesterday in the database. */
 test("from two new accounts to a reviewed, paid session", async ({ browser, contextOptions }) => {
@@ -9,49 +8,12 @@ test("from two new accounts to a reviewed, paid session", async ({ browser, cont
   const mentor = await visitor(browser, contextOptions), seeker = await visitor(browser, contextOptions), admin = await visitor(browser, contextOptions);
 
   await test.step("the mentor signs up and builds a profile", async () => {
-    await signUp(mentor, name, "Share my expertise");
-    await mentor.getByLabel(/Mentor Terms/).check();
-    await button(mentor, "Start my profile").click();
-    await mentor.waitForURL(/\/mentor/);
-    await mentor.goto("/mentor/profile");
-    await mentor.getByLabel("Headline").fill(`Bakery pricing ${tag}`);
-    await mentor.getByLabel("Biography").fill("I ran two bakeries for twelve years. I help small shops set prices, follow cash and keep their regular customers.");
-    await mentor.getByLabel("Business", { exact: true }).check();
-    await mentor.getByLabel("Skills, separated by commas").fill("Pricing, Cash flow");
-    await mentor.getByLabel("English", { exact: true }).check();
-    await mentor.getByLabel("Price per session").fill("15000");
-    await mentor.getByLabel("Your meeting link").fill("https://meet.example.com/bakery");
-    await button(mentor, "Save changes").click();
-    await expect(mentor.getByText("Profile saved")).toBeVisible();
-    await button(mentor, "Add to profile").first().click();
-    const dialog = mentor.getByRole("dialog");
-    await dialog.getByLabel("Title").fill("Owner of two bakeries");
-    await dialog.getByLabel("Start year").fill("2010");
-    await button(mentor, "Add to profile").last().click();
-    await expect(mentor.getByText("Owner of two bakeries").first()).toBeVisible();
-    await button(mentor, "Check my profile").click();
-    await expect(mentor.getByText(/software/i).first()).toBeVisible();
-    await healthy(mentor);
-    await mentor.goto("/mentor/availability");
-    for (let i = 0; i < 7; i++) await mentor.getByRole("button", { name: /Add hours/ }).nth(i).click();
-    await button(mentor, "Save hours").click();
-    await expect(mentor.getByText("Hours saved")).toBeVisible();
-    await healthy(mentor);
-    await mentor.goto("/mentor");
-    await button(mentor, "Send for review").click();
-    await expect(mentor.getByText("Sent for review.", { exact: false }).first()).toBeVisible();
+    await applyAsMentor(mentor, name, tag);
   });
 
   await test.step("an administrator approves it", async () => {
-    const email = await signUp(admin, `Admin ${tag}`, "Find guidance");
-    await admin.goto("/admin");
-    await expect(admin.getByText("This page does not exist")).toBeVisible();
-    execSync(`npm run admin:grant -- ${email}`, { env: { ...process.env, DATABASE_URL: process.env.E2E_DATABASE_URL, APP_ENV: "test", AUTH_SECRET: "a".repeat(64), ENCRYPTION_KEY: "b".repeat(64), CRON_SECRET: "c".repeat(32) }, stdio: "pipe" });
-    await admin.goto("/admin/applications");
-    await healthy(admin);
-    const row = admin.locator("section").filter({ has: admin.getByRole("heading", { name }) });
-    await button(admin, "Approve").and(row.getByRole("button")).click();
-    await expect(admin.getByRole("heading", { name })).toBeHidden();
+    await newAdmin(admin, tag);
+    await approve(admin, name);
   });
 
   await test.step("the seeker finds the mentor and asks for a session", async () => {
@@ -64,11 +26,7 @@ test("from two new accounts to a reviewed, paid session", async ({ browser, cont
     await healthy(seeker);
     await seeker.getByRole("button", { name: new RegExp(`^Save .*${name}`) }).click();
     await expect(seeker.getByText("Mentor saved")).toBeVisible();
-    await seeker.locator("fieldset").filter({ hasText: "Choose a day" }).getByRole("radio").nth(3).check();
-    await seeker.locator("fieldset").filter({ hasText: "Choose a time" }).getByRole("radio").first().check();
-    await seeker.getByLabel("What do you need help with?").fill("My bread sells well but I do not make a profit.");
-    await button(seeker, "Request session").click();
-    await seeker.waitForURL(/\/bookings\//);
+    await request(seeker, 3);
     await expect(seeker.getByText("Request sent.", { exact: false })).toBeVisible();
     await healthy(seeker);
   });
@@ -83,14 +41,10 @@ test("from two new accounts to a reviewed, paid session", async ({ browser, cont
     await expect(mentor.getByText("Waiting for the Seeker to pay.")).toBeVisible();
   });
   await test.step("a failed payment changes nothing, a successful one confirms", async () => {
-    await seeker.goto(booking);
-    for (const [answer, result] of [["fail", "The payment did not go through"], ["succe", "Payment confirmed."]]) {
-      await seeker.getByRole("button", { name: /^Pay now/ }).click();
-      await seeker.waitForURL(/checkout\/test/);
-      await seeker.getByRole("button", { name: new RegExp(answer, "i") }).click();
-      await seeker.waitForURL(/\/bookings\//);
-      await expect(seeker.getByText(result, { exact: false })).toBeVisible();
-    }
+    await pay(seeker, booking, "failed");
+    await expect(seeker.getByText("The payment did not go through", { exact: false })).toBeVisible();
+    await pay(seeker, booking, "successful");
+    await expect(seeker.getByText("Payment confirmed.", { exact: false })).toBeVisible();
     await expect(seeker.getByRole("link", { name: "Join meeting" })).toHaveAttribute("href", "https://meet.example.com/bakery");
   });
   await test.step("they write to each other", async () => {

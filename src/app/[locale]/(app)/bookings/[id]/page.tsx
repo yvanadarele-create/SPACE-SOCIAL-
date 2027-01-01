@@ -40,7 +40,7 @@ export default async function BookingPage({ params, searchParams }: { params: Pr
       <div className="mb-8 space-y-4 empty:hidden" role="status">
         {one(q.new) && b.status === "requested" && <Note tone="emerald">{t("booking.new", { name: other })}</Note>}
         {waiting && <><Note tone="gold">{t("booking.returnPending")}</Note><RefreshFor /></>}
-        {returned && b.paymentStatus === "paid" && <Note tone="emerald">{t("booking.returnPaid")}</Note>}
+        {returned && b.status === "confirmed" && b.paymentStatus === "paid" && <Note tone="emerald">{t("booking.returnPaid")}</Note>}
         {returned && b.paymentStatus === "failed" && <Note tone="fuchsia">{t("booking.returnFailed")}</Note>}
       </div>
 
